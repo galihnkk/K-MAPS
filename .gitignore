@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcresult
+
+# Local build logs / artifacts
+dist/
+build-simulator.log
+build-device.log
+*.log
+
+# Scratch & referensi lokal (tidak ikut dirilis)
+repo/
+research/
+repo.zip

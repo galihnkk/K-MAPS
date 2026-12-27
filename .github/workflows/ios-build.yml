@@ -1,0 +1,126 @@
+name: Build iOS App (Unsigned IPA)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+  pull_request:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build K-Maps (Xcode 16, tanpa signing)
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pilih Xcode 16 & cek skema
+        run: |
+          set -euo pipefail
+          if [ -d /Applications/Xcode_16.4.app ]; then
+            sudo xcode-select -s /Applications/Xcode_16.4.app
+          fi
+          xcodebuild -version
+          swift --version
+          echo "== Skema & target =="
+          xcodebuild -project ios/KMaps.xcodeproj -list
+
+      - name: Build iOS Simulator (cek kompilasi Swift)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/KMaps.xcodeproj \
+            -scheme KMaps \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build-simulator.log
+
+      - name: Build perangkat iOS (unsigned, Release)
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project ios/KMaps.xcodeproj \
+            -scheme KMaps \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            -quiet \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build 2>&1 | tee build-device.log
+
+      - name: Kemas IPA + verifikasi isi
+        run: |
+          set -euo pipefail
+          APP="build/Build/Products/Release-iphoneos/KMaps.app"
+          test -d "$APP/PlugIns/KMapsWidget.appex"
+          echo "== Info.plist aplikasi =="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :UIBackgroundModes" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :NSSupportsLiveActivities" "$APP/Info.plist"
+          echo "== Info.plist widget =="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/PlugIns/KMapsWidget.appex/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :NSExtension:NSExtensionPointIdentifier" "$APP/PlugIns/KMapsWidget.appex/Info.plist"
+          echo "== Ikon aplikasi =="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIcons" "$APP/Info.plist" || true
+          ls "$APP" | grep -i -E 'AppIcon|Assets.car' || true
+          rm -rf dist
+          mkdir -p dist/Payload
+          cp -R "$APP" dist/Payload/
+          (cd dist && zip -qry K-Maps-unsigned.ipa Payload)
+          ls -lh dist
+          unzip -l dist/K-Maps-unsigned.ipa | head -n 30
+
+      - name: Unggah artifact IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: KMaps-unsigned-ipa
+          path: dist/K-Maps-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Unggah log build (bila gagal)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: |
+            build-simulator.log
+            build-device.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Ringkasan
+        if: success()
+        run: |
+          SIZE=$(du -h dist/K-Maps-unsigned.ipa | cut -f1)
+          {
+            echo "### Build iOS berhasil"
+            echo ""
+            echo "- **Xcode:** $(xcodebuild -version | tr '\n' ' ')"
+            echo "- **Artifact:** \`KMaps-unsigned-ipa\` (${SIZE}) — unduh di tab **Artifacts** pada halaman run ini."
+            echo "- IPA **belum ditandatangani**. Pasang lewat Sideloadly/AltStore di Windows dengan Apple ID Anda (lihat \`docs/INSTALL-IOS.md\`)."
+          } >> "$GITHUB_STEP_SUMMARY"
