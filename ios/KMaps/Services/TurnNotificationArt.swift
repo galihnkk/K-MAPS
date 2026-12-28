@@ -1,6 +1,6 @@
 import Foundation
 
-/// Jenis arah belokan. Label & glyph dipakai untuk notifikasi jam bergaya minimalis K-Maps.
+/// Jenis arah belokan. Label, glyph tipis, dan panah emoji dipakai untuk notifikasi jam K-Maps.
 enum TurnKind: String, CaseIterable {
     case uTurn, roundabout, slightLeft, slightRight, left, right, straight, destination, unknown
 
@@ -19,7 +19,7 @@ enum TurnKind: String, CaseIterable {
         }
     }
 
-    /// Satu glyph tipis (bukan blok emoji) untuk isi notifikasi jam.
+    /// Satu glyph tipis (bukan blok emoji) untuk gaya ringkas.
     var glyph: String {
         switch self {
         case .uTurn: return "↩"
@@ -31,6 +31,36 @@ enum TurnKind: String, CaseIterable {
         case .straight: return "↑"
         case .destination: return "◎"
         case .unknown: return "↑"
+        }
+    }
+
+    /// Panah emoji besar untuk gaya "Panah Besar" / "Jarak Besar" / "Lengkap".
+    var emojiArrow: String {
+        switch self {
+        case .uTurn: return "↩️"
+        case .roundabout: return "🔄"
+        case .slightLeft: return "↖️"
+        case .slightRight: return "↗️"
+        case .left: return "⬅️"
+        case .right: return "➡️"
+        case .straight: return "⬆️"
+        case .destination: return "🏁"
+        case .unknown: return "⬆️"
+        }
+    }
+
+    /// Frasa perintah untuk gaya berbasis teks (mis. "Belok kiri").
+    var instructionPhrase: String {
+        switch self {
+        case .uTurn: return "Putar balik"
+        case .roundabout: return "Masuk bundaran"
+        case .slightLeft: return "Agak ke kiri"
+        case .slightRight: return "Agak ke kanan"
+        case .left: return "Belok kiri"
+        case .right: return "Belok kanan"
+        case .straight: return "Lurus terus"
+        case .destination: return "Tiba di tujuan"
+        case .unknown: return "Ikuti rute"
         }
     }
 
@@ -79,7 +109,55 @@ enum TurnKind: String, CaseIterable {
     }
 }
 
-/// Contoh notifikasi untuk tombol uji.
+/// Gaya tampilan notifikasi jam yang bisa dipilih pengguna (5 pilihan).
+enum WatchNotificationStyle: String, CaseIterable, Identifiable {
+    /// Judul `200 m · Kiri`, isi `← Jl. Jend. Sudirman`.
+    case ringkas
+    /// Judul `⬅️ Kiri` (panah emoji besar), isi `200 m · Jl. Jend. Sudirman`.
+    case panahBesar
+    /// Judul `200 m` (jarak besar), isi `⬅️ Kiri · Jl. Jend. Sudirman`.
+    case jarakBesar
+    /// Judul `200 m · Belok kiri`, isi `⬅️ Kiri di Jl. Jend. Sudirman`.
+    case lengkap
+    /// Judul `Kiri dalam 200 m`, isi `Belok kiri ke Jl. Jend. Sudirman`.
+    case klasik
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .ringkas: return "Ringkas"
+        case .panahBesar: return "Panah Besar"
+        case .jarakBesar: return "Jarak Besar"
+        case .lengkap: return "Lengkap"
+        case .klasik: return "Klasik"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .ringkas:
+            return "Satu baris judul jarak · arah dan panah tipis + nama jalan. Paling tenang di layar jam."
+        case .panahBesar:
+            return "Panah emoji besar + arah menjadi judul, jarak dan nama jalan di isi."
+        case .jarakBesar:
+            return "Jarak tampil besar sebagai judul; panah, arah, dan nama jalan di isi."
+        case .lengkap:
+            return "Judul memuat jarak + perintah (mis. \"200 m · Belok kiri\"), isi memuat panah, arah, dan nama jalan."
+        case .klasik:
+            return "Kalimat perintah seperti aplikasi peta umum (mis. \"Kiri dalam 200 m\" / \"Belok kiri ke Jl. ...\")."
+        }
+    }
+
+    var usesBigEmojiArrow: Bool {
+        switch self {
+        case .ringkas, .klasik: return false
+        case .panahBesar, .jarakBesar, .lengkap: return true
+        }
+    }
+}
+
+/// Contoh notifikasi untuk tombol uji & pratinjau.
 struct WatchNotificationSample: Identifiable, Hashable {
     let distance: String
     let kind: TurnKind
@@ -88,10 +166,10 @@ struct WatchNotificationSample: Identifiable, Hashable {
     var id: String { "\(distance)|\(kind.rawValue)|\(road)" }
 }
 
-/// Perakit judul + isi notifikasi jam K-Maps yang sederhana dan futuristik:
-/// judul `jarak · arah` (mis. `200 m · Kiri`) dan isi satu baris `glyph nama jalan` (mis. `← Jl. Jend. Sudirman`).
+/// Perakit judul + isi notifikasi jam K-Maps dengan 5 gaya pilihan.
 enum TurnNotificationArt {
     static let maxDetailLength = 36
+    static let maxDetailLengthLong = 44
 
     static let samples: [WatchNotificationSample] = [
         WatchNotificationSample(distance: "200 m", kind: .left, road: "Jl. Jend. Sudirman"),
@@ -101,13 +179,60 @@ enum TurnNotificationArt {
         WatchNotificationSample(distance: "500 m", kind: .straight, road: "Jl. Thamrin")
     ]
 
-    /// Format judul ("200 m · Kiri") dan isi ("← Jl. Jend. Sudirman").
-    static func format(distance: String?, kind: TurnKind, roadOrDetail: String) -> (title: String, body: String) {
+    /// Format judul & isi notifikasi sesuai gaya yang dipilih.
+    static func format(
+        distance: String?,
+        kind: TurnKind,
+        roadOrDetail: String,
+        style: WatchNotificationStyle = .ringkas
+    ) -> (title: String, body: String) {
         let d = (distance ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let title = d.isEmpty ? kind.titleLabel : "\(d) · \(kind.titleLabel)"
-        let detail = String(roadOrDetail.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxDetailLength))
-        let body = detail.isEmpty ? kind.glyph : "\(kind.glyph) \(detail)"
-        return (title, body)
+        let limit = style == .ringkas ? maxDetailLength : maxDetailLengthLong
+        let rawDetail = roadOrDetail.trimmingCharacters(in: .whitespacesAndNewlines)
+        let detail = String(rawDetail.prefix(limit))
+
+        switch style {
+        case .ringkas:
+            let title = d.isEmpty ? kind.titleLabel : "\(d) · \(kind.titleLabel)"
+            let body = detail.isEmpty ? kind.glyph : "\(kind.glyph) \(detail)"
+            return (title, body)
+
+        case .panahBesar:
+            let title = "\(kind.emojiArrow) \(kind.titleLabel)"
+            let parts = [d, detail].filter { !$0.isEmpty }
+            let body = parts.isEmpty ? kind.instructionPhrase : parts.joined(separator: " · ")
+            return (title, body)
+
+        case .jarakBesar:
+            let title = d.isEmpty ? kind.titleLabel : d
+            let head = "\(kind.emojiArrow) \(kind.titleLabel)"
+            let body = detail.isEmpty ? head : "\(head) · \(detail)"
+            return (title, body)
+
+        case .lengkap:
+            let title = d.isEmpty ? kind.instructionPhrase : "\(d) · \(kind.instructionPhrase)"
+            let body: String
+            if detail.isEmpty {
+                body = "\(kind.emojiArrow) \(kind.titleLabel)"
+            } else if kind == .destination {
+                body = "\(kind.emojiArrow) Tiba di \(detail)"
+            } else {
+                body = "\(kind.emojiArrow) \(kind.titleLabel) di \(detail)"
+            }
+            return (title, body)
+
+        case .klasik:
+            let title = d.isEmpty ? kind.instructionPhrase : "\(kind.titleLabel) dalam \(d)"
+            let body: String
+            if detail.isEmpty {
+                body = kind.instructionPhrase
+            } else if kind == .destination {
+                body = "Tiba di \(detail)"
+            } else {
+                body = "\(kind.instructionPhrase) ke \(detail)"
+            }
+            return (title, body)
+        }
     }
 
     /// Jarak ringkas ala notifikasi navigasi: "200 m", "1.2 km".

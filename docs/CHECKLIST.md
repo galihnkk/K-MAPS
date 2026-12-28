@@ -1,4 +1,4 @@
-# Checklist Uji Perangkat Nyata — K-Maps v1.0.0
+# Checklist Uji Perangkat Nyata — K-Maps v1.0.1
 
 > **Status keseluruhan: BELUM DIJALANKAN.** Kode ditulis dan dikompilasi di lingkungan tanpa perangkat (GitHub Actions macOS). Tidak ada butir di bawah ini yang boleh dianggap lulus sampai diuji di iPhone fisik dan Huawei Watch GT 5. Isi kolom **Hasil** dengan `LULUS` / `GAGAL` + catatan singkat.
 
@@ -6,7 +6,7 @@ Identitas build yang diuji:
 
 | Item | Nilai |
 | --- | --- |
-| Versi / build | `1.0.0 (1)` |
+| Versi / build | `1.0.1 (2)` |
 | Bundle id | `id.kmaps.nav` (`id.kmaps.nav.widget`) |
 | iPhone / iOS | ______________________ |
 | Huawei Health / firmware GT 5 | ______________________ |
@@ -17,12 +17,13 @@ Identitas build yang diuji:
 | # | Uji | Hasil |
 | --- | --- | --- |
 | A1 | IPA terpasang lewat Sideloadly (Windows) tanpa error dan ikon **K-Maps** tampil di layar utama | BELUM DIJALANKAN |
-| A2 | Aplikasi terbuka; nama di Settings iOS = **K-Maps**; versi di Pengaturan = `1.0.0 (1)` | BELUM DIJALANKAN |
+| A2 | Aplikasi terbuka; nama di Settings iOS = **K-Maps**; versi di Pengaturan = `1.0.1 (2)` | BELUM DIJALANKAN |
 | A3 | Izin Lokasi (While Using → Always), Notifikasi, Live Activities muncul dan bisa diberikan | BELUM DIJALANKAN |
 | A4 | **Peta Apple Maps** tampil penuh (bukan kosong/abu-abu) dan bisa digeser, di-pinch, di-zoom dengan tombol + / − | BELUM DIJALANKAN |
 | A5 | Peta merespons cepat, tidak membeku saat digeser/zoom/rotasi, baik mode gelap maupun terang | BELUM DIJALANKAN |
+| A6 | Aplikasi tidak crash saat dibuka pertama kali, saat masuk latar belakang, maupun saat ditutup paksa | BELUM DIJALANKAN |
 
-## B. Pencarian & Rumah/Kantor
+## B. Pencarian, Rumah/Kantor & Pemilih Titik Peta
 
 | # | Uji | Hasil |
 | --- | --- | --- |
@@ -35,8 +36,12 @@ Identitas build yang diuji:
 | B7 | Tekan lama peta → **Favorit** membuka Simpan Tempat dengan lokasi & nama titik terisi → Simpan → muncul di daftar Favorit | BELUM DIJALANKAN |
 | B8 | Tekan lama peta → **Rute** langsung menghitung rute ke titik; tombol **✕** menutup pin | BELUM DIJALANKAN |
 | B9 | Di Tempat Tersimpan: geser kiri menghapus, tekan lama menampilkan **Ganti lokasi / Hapus** | BELUM DIJALANKAN |
+| B10 | **Simpan → Pilih titik di peta**: peta terbuka dengan pin di tengah; geser peta → alamat/nama tempat di kartu bawah ikut berubah; tombol **Pilih Titik Ini** mengisi lokasi & nama di lembar Simpan Tempat | BELUM DIJALANKAN |
+| B11 | Di pemilih titik peta, tombol **lokasi saya** (kanan atas) menggeser peta ke posisi GPS saat ini; tombol **Batal** menutup tanpa mengubah lokasi terpilih | BELUM DIJALANKAN |
+| B12 | Rumah/Kantor/Favorit yang disimpan lewat pemilih titik peta tersimpan di koordinat yang benar dan bisa langsung dijadikan rute | BELUM DIJALANKAN |
+| B13 | Peta pemilih titik tidak membeku saat digeser/zoom dan menghormati mode peta gelap/terang | BELUM DIJALANKAN |
 
-## C. Rute & Navigasi
+## C. Rute, Navigasi & Daur Hidup Aplikasi
 
 | # | Uji | Hasil |
 | --- | --- | --- |
@@ -48,21 +53,32 @@ Identitas build yang diuji:
 | C6 | Peta berputar mengikuti arah hadap saat **Kunci Utara ke Atas** nonaktif; terkunci utara saat aktif | BELUM DIJALANKAN |
 | C7 | Suara Bahasa Indonesia mengucapkan perintah belokan (dan berhenti saat dimatikan) | BELUM DIJALANKAN |
 | C8 | Peringatan jarak jauh/dekat, tiba di tujuan, dan keluar jalur (reroute otomatis untuk rute biasa) bekerja | BELUM DIJALANKAN |
-| C9 | Latar belakang: navigasi, GPS, suara, dan notifikasi tetap berjalan saat layar iPhone terkunci (di luar Low Power Mode) | BELUM DIJALANKAN |
+| C9 | **Pindah aplikasi / kunci layar**: saat navigasi aktif, buka aplikasi lain (mis. Instagram) atau kunci iPhone selama >1 menit lalu kembali — rute, tujuan, HUD, dan notifikasi tidak reset; GPS, suara, dan notifikasi tetap berjalan (di luar Low Power Mode) | BELUM DIJALANKAN |
+| C10 | Kembali dari aplikasi lain/lock screen: layar tetap menampilkan navigasi yang sedang berjalan (bukan layar awal/kosong) | BELUM DIJALANKAN |
+| C11 | **Ketuk notifikasi K-Maps** (belokan/uji) saat aplikasi di latar belakang atau terkunci: aplikasi terbuka ke layar navigasi aktif, bukan layar kosong | BELUM DIJALANKAN |
+| C12 | **Tutup paksa** K-Maps dari app switcher (geser ke atas) saat navigasi aktif: navigasi berhenti, notifikasi K-Maps di Pusat Notifikasi iPhone hilang (delivered & pending), Live Activity berakhir | BELUM DIJALANKAN |
+| C13 | Buka kembali K-Maps setelah tutup paksa: aplikasi mulai dari layar awal/bersih; tidak ada sesi navigasi lama yang otomatis dilanjutkan | BELUM DIJALANKAN |
+| C14 | Bila proses iOS dihentikan sistem di latar belakang (bukan tutup paksa), membuka K-Maps kembali memulihkan rute & tujuan terakhir (snapshot hingga 12 jam) dan menampilkan pesan "Navigasi dilanjutkan…" | BELUM DIJALANKAN |
+| C15 | Snapshot sesi tidak membuat aplikasi melanjutkan sesi yang sudah selesai/dihentikan biasa, atau sesi yang lebih tua dari 12 jam | BELUM DIJALANKAN |
 
 ## D. Notifikasi Jam (iPhone → Huawei Health → GT 5)
 
 | # | Uji | Hasil |
 | --- | --- | --- |
-| D1 | **Kirim Notifikasi Uji ke Jam** #1: banner iPhone `200 m · Kiri` / `← Jl. Jend. Sudirman` muncul | BELUM DIJALANKAN |
+| D1 | Gaya default **Ringkas**: **Kirim Notifikasi Uji ke Jam** #1 menampilkan judul `200 m · Kiri` / isi `← Jl. Jend. Sudirman` di iPhone | BELUM DIJALANKAN |
 | D2 | Notifikasi yang sama muncul di layar GT 5 (dengan getar) dalam beberapa detik | BELUM DIJALANKAN |
-| D3 | Uji berulang memutar sampel: `50 m · Putar Balik` (`↩`), `300 m · Bundaran` (`↻`), `150 m · Kanan` (`→`), `500 m · Lurus` (`↑`) | BELUM DIJALANKAN |
+| D3 | Uji berulang memutar 5 sampel: kiri 200 m, putar balik 50 m, bundaran 300 m, kanan 150 m, lurus 500 m (format sesuai gaya terpilih) | BELUM DIJALANKAN |
 | D4 | Notifikasi baru menggantikan yang lama (tidak menumpuk di Pusat Notifikasi) | BELUM DIJALANKAN |
 | D5 | **Auto-Hapus** 3 / 5 / 8 dtk menghapus notifikasi dari iPhone; `Tetap Tampil` mempertahankannya | BELUM DIJALANKAN |
 | D6 | **Anti-Spam** Jeda 5 dtk / 10 dtk / Tanpa Jeda membatasi frekuensi notifikasi saat navigasi nyata | BELUM DIJALANKAN |
 | D7 | Sakelar **Teruskan Belokan ke Jam** dimatikan → tidak ada notifikasi belokan; dinyalakan → kembali normal | BELUM DIJALANKAN |
-| D8 | Navigasi nyata: notifikasi belokan, `Rute Dihitung Ulang`, `Tiba di Tujuan`, `Heading Back` muncul di jam dengan format ringkas | BELUM DIJALANKAN |
-| D9 | Pratinjau di Pengaturan berubah sesuai sampel dan pilihan auto-hapus | BELUM DIJALANKAN |
+| D8 | Navigasi nyata: notifikasi belokan, `Rute Dihitung Ulang`, `Tiba di Tujuan`, `Heading Back` muncul di jam sesuai gaya terpilih | BELUM DIJALANKAN |
+| D9 | Pratinjau di Pengaturan berubah sesuai gaya, sampel, dan pilihan auto-hapus | BELUM DIJALANKAN |
+| D10 | 5 pilihan gaya tampil di Pengaturan (Ringkas, Panah Besar, Jarak Besar, Lengkap, Klasik); memilih salah satu mengubah pratinjau dan contoh judul/isi di barisnya | BELUM DIJALANKAN |
+| D11 | **Panah Besar**: judul `⬅️ Kiri`, isi `200 m · Jl. Jend. Sudirman`; **Jarak Besar**: judul `200 m`, isi `⬅️ Kiri · Jl. Jend. Sudirman`; **Lengkap**: judul `200 m · Belok kiri`, isi `⬅️ Kiri di Jl. Jend. Sudirman`; **Klasik**: judul `Kiri dalam 200 m`, isi `Belok kiri ke Jl. Jend. Sudirman` — terlihat di iPhone & jam | BELUM DIJALANKAN |
+| D12 | Gaya terpilih tetap tersimpan setelah aplikasi ditutup/dibuka ulang (default kembali ke **Ringkas** hanya bila belum pernah memilih) | BELUM DIJALANKAN |
+| D13 | Ketuk notifikasi di iPhone (bukan di jam) membuka K-Maps ke layar navigasi yang sedang berjalan | BELUM DIJALANKAN |
+| D14 | Setelah tutup paksa, notifikasi K-Maps di Pusat Notifikasi iPhone bersih; notifikasi yang sudah terlanjur tampil di GT 5 mungkin tetap ada (catat perilaku aktual) | BELUM DIJALANKAN |
 
 ## E. Fitur Lain
 

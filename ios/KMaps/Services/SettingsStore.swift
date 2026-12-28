@@ -18,6 +18,7 @@ final class SettingsStore {
         static let gpxExportCount = "gpx_export_count"
         static let watchAutoDismiss = "watch_auto_dismiss_seconds"
         static let watchCooldown = "watch_cooldown_seconds"
+        static let watchStyle = "watch_notification_style"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -31,7 +32,8 @@ final class SettingsStore {
             Key.northUpLock: false,
             Key.voice: true,
             Key.watchAutoDismiss: 5,
-            Key.watchCooldown: 5
+            Key.watchCooldown: 5,
+            Key.watchStyle: WatchNotificationStyle.ringkas.rawValue
         ])
     }
 
@@ -150,6 +152,15 @@ final class SettingsStore {
     var watchCooldownSeconds: Int {
         get { defaults.integer(forKey: Key.watchCooldown) }
         set { defaults.set(newValue.clamped(to: 0...300), forKey: Key.watchCooldown) }
+    }
+
+    /// Gaya tampilan notifikasi jam (5 pilihan). Default: Ringkas.
+    var watchNotificationStyle: WatchNotificationStyle {
+        get {
+            let raw = defaults.string(forKey: Key.watchStyle) ?? ""
+            return WatchNotificationStyle(rawValue: raw) ?? .ringkas
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.watchStyle) }
     }
 
     // MARK: Bookkeeping

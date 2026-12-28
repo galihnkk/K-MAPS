@@ -14,15 +14,16 @@ Aplikasi navigasi iPhone native untuk Huawei Watch GT 5.
 
 ---
 
-**K-Maps v1.0.0** adalah rilis perdana aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone) yang dikembangkan dari [Amazfit Nav v5.0](https://github.com/just-era/amazfit-balance2-nav). Peta memakai **Apple Maps (MapKit)** yang gratis, akurat, dan tanpa API key. Setiap belokan dikirim sebagai **notifikasi lokal iPhone yang ringkas dan futuristik**, lalu diteruskan **Huawei Health** ke Huawei Watch GT 5 — tanpa aplikasi jam dan tanpa Wear Engine.
+**K-Maps v1.0.1** adalah aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone) yang dikembangkan dari [Amazfit Nav v5.0](https://github.com/just-era/amazfit-balance2-nav). Peta memakai **Apple Maps (MapKit)** yang gratis, akurat, dan tanpa API key. Setiap belokan dikirim sebagai **notifikasi lokal iPhone** (5 gaya pilihan, default minimalis-futuristik), lalu diteruskan **Huawei Health** ke Huawei Watch GT 5 — tanpa aplikasi jam dan tanpa Wear Engine.
 
 ## ✨ Fitur Utama
 
 - **Peta Apple Maps (MapKit)** — vektor, mulus, gratis, tanpa API key; mode gelap/terang; peta berputar mengikuti arah hadap saat navigasi atau dikunci utara ke atas.
-- **Rumah & Kantor dengan tiga cara** — cari nama tempat/alamat, pakai lokasi GPS saat ini, atau **tekan lama peta** lalu jadikan Rumah/Kantor.
+- **Rumah & Kantor dengan empat cara** — cari nama tempat/alamat, pakai lokasi GPS saat ini, **Pilih titik di peta** (geser peta dan letakkan pin, ala Google Maps, lengkap dengan nama jalan hasil reverse geocoding), atau **tekan lama peta** lalu jadikan Rumah/Kantor.
 - **Peta interaktif** — tekan lama untuk menjatuhkan pin, lalu pilih **Rute**, **Rumah**, **Kantor**, atau **Favorit**.
 - **Rute cerdas** — Valhalla (utama) + OSRM (cadangan), multi-moda (mobil, motor, sepeda, jalan kaki, hiking/trail, bus), hindari tol, multi-stop, cuaca tujuan, profil elevasi untuk hiking.
-- **Notifikasi jam minimalis** — judul `jarak · arah` (mis. `200 m · Kiri`) dan isi satu panah tipis + nama jalan (mis. `← Jl. Jend. Sudirman`). Dilengkapi auto-hapus, anti-spam, sakelar utama, dan tombol uji dengan sampel berputar.
+- **Notifikasi jam dengan 5 gaya** — **Ringkas** (default: judul `200 m · Kiri`, isi `← Jl. Jend. Sudirman`), **Panah Besar**, **Jarak Besar**, **Lengkap**, dan **Klasik**. Dilengkapi pratinjau langsung, auto-hapus, anti-spam, sakelar utama, dan tombol uji dengan sampel berputar.
+- **Tahan pindah aplikasi** — navigasi tetap berjalan saat Anda membuka Instagram, mengunci layar, atau berpindah aplikasi. Bila iOS menghentikan proses di latar belakang, rute dan tujuan dipulihkan otomatis; mengetuk notifikasi K-Maps membuka layar navigasi yang sedang berjalan. Menutup paksa aplikasi dari app switcher menghentikan navigasi, menghapus notifikasi K-Maps di iPhone, dan memulai dari awal saat dibuka lagi.
 - **Suara Bahasa Indonesia** — perintah belokan diucapkan saat navigasi.
 - **Live Activity & Dynamic Island** — informasi belokan, jarak, ETA, dan batas kecepatan di layar kunci.
 - **GPX** — impor jalur GPX dan ekspor rute terpilih.
@@ -31,20 +32,25 @@ Aplikasi navigasi iPhone native untuk Huawei Watch GT 5.
 
 ## ⌚ Tampilan Notifikasi Jam
 
-Notifikasi dirancang ulang dari nol: tenang, sederhana, dan mudah dibaca sekilas.
+Pilih gaya favorit di **Pengaturan → Notifikasi Jam**. Contoh untuk belokan kiri 200 m ke Jl. Jend. Sudirman:
 
-| Di iPhone (diteruskan Huawei Health) | Di Huawei Watch GT 5 |
-| --- | --- |
-| **200 m · Kiri**<br>← Jl. Jend. Sudirman | Judul: `200 m · Kiri`<br>Isi: `← Jl. Jend. Sudirman` |
+| Gaya | Judul | Isi |
+| --- | --- | --- |
+| **Ringkas** (default) | `200 m · Kiri` | `← Jl. Jend. Sudirman` |
+| **Panah Besar** | `⬅️ Kiri` | `200 m · Jl. Jend. Sudirman` |
+| **Jarak Besar** | `200 m` | `⬅️ Kiri · Jl. Jend. Sudirman` |
+| **Lengkap** | `200 m · Belok kiri` | `⬅️ Kiri di Jl. Jend. Sudirman` |
+| **Klasik** | `Kiri dalam 200 m` | `Belok kiri ke Jl. Jend. Sudirman` |
 
 - Satu ID notifikasi tetap → notifikasi baru selalu menggantikan yang lama.
 - Dikirim ulang hanya saat arah/jalan berubah, melewati ambang **100 m / 50 m**, atau **jeda anti-spam** habis.
 - **Auto-hapus** 3 / 5 / 8 detik atau Tetap Tampil.
-- Teks notifikasi lain juga memakai bahasa yang sama tanpa emoji: `Navigasi Dimulai`, `Rute Dihitung Ulang`, `Tiba di Tujuan`, `Heading Back`.
+- Mengetuk notifikasi K-Maps membuka layar navigasi yang sedang berjalan (tidak reset).
+- Teks notifikasi lain tetap ringkas: `Navigasi Dimulai`, `Rute Dihitung Ulang`, `Tiba di Tujuan`, `Heading Back`.
 
 ## 📦 Unduh & Pasang
 
-Rilis siap pasang tersedia di halaman **[Releases](../../releases/latest)** (`K-Maps-unsigned.ipa`, build unsigned dari GitHub Actions). IPA **belum ditandatangani**, jadi pasang dengan Apple ID Anda sendiri lewat **Sideloadly** di Windows (tanpa perlu Mac/Xcode) atau AltStore/Xcode.
+Rilis siap pasang tersedia di halaman **[Releases](https://github.com/galihnkk/K-MAPS/releases/latest)** (`K-Maps-unsigned.ipa`, build unsigned dari GitHub Actions). IPA **belum ditandatangani**, jadi pasang dengan Apple ID Anda sendiri lewat **Sideloadly** di Windows (tanpa perlu Mac/Xcode) atau AltStore/Xcode.
 
 1. Unduh `K-Maps-unsigned.ipa` dari halaman **Releases**.
 2. Di Windows, buka [Sideloadly](https://sideloadly.io/), seret IPA, masukkan **Apple ID** Anda, klik **Start**.
@@ -83,15 +89,15 @@ Panduan lengkap langkah demi langkah: **[docs/INSTALL-IOS.md](docs/INSTALL-IOS.m
 | [docs/USAGE.md](docs/USAGE.md) | Panduan memakai peta, mencari tempat, mengatur Rumah/Kantor, navigasi, pengaturan jam |
 | [docs/CHECKLIST.md](docs/CHECKLIST.md) | Checklist uji perangkat nyata (status jujur: belum dijalankan) |
 | [docs/TECHNICAL.md](docs/TECHNICAL.md) | Arsitektur, alur data, layanan eksternal, CI/CD, dan batasan |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Catatan rilis v1.0.0 |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Catatan rilis v1.0.1 dan v1.0.0 |
 | [docs/README.md](docs/README.md) | Indeks dokumentasi |
 
 ## 🧪 Status Verifikasi
 
 | Pemeriksaan | Status |
 | --- | --- |
-| Kompilasi Swift (Simulator + perangkat, Xcode 16.4, unsigned) di GitHub Actions | ✅ Lulus (lihat tab Actions) |
-| Isi paket IPA (`Payload/KMaps.app`, `PlugIns/KMapsWidget.appex`, ikon, bundle id, versi 1.0.0 (1)) | ✅ Diverifikasi CI |
+| Kompilasi Swift (Simulator + perangkat, Xcode 16.4, unsigned) di GitHub Actions | ⏳ Menunggu CI untuk v1.0.1 (lihat tab Actions) |
+| Isi paket IPA (`Payload/KMaps.app`, `PlugIns/KMapsWidget.appex`, ikon, bundle id, versi 1.0.1 (2)) | ⏳ Diverifikasi setelah build v1.0.1 selesai |
 | Uji di iPhone fisik & Huawei Watch GT 5 | ⏳ **Belum dijalankan** — lihat [docs/CHECKLIST.md](docs/CHECKLIST.md) |
 
 K-Maps dibangun di lingkungan tanpa Mac; kompilasi dan pengemasan diverifikasi di CI macOS, sedangkan pengujian perangkat nyata (GPS, notifikasi Huawei Health, latar belakang) harus dijalankan pemilik perangkat dan dicatat di checklist.
@@ -101,6 +107,8 @@ K-Maps dibangun di lingkungan tanpa Mac; kompilasi dan pengemasan diverifikasi d
 - **Peta, pencarian, dan rute butuh internet.** Peta dari Apple Maps (MapKit); pencarian dari Photon/Nominatim; rute dari Valhalla/OSRM; elevasi & cuaca dari Open-Meteo; POI dari Overpass. Tidak ada unduhan peta offline.
 - **Latensi notifikasi di jam** bergantung pada Huawei Health (biasanya beberapa detik).
 - **Auto-hapus** berjalan selama aplikasi hidup di latar belakang; bila iOS menangguhkan aplikasi, penghapusan menyusul saat aplikasi aktif kembali.
+- **Tutup paksa** dari app switcher menghapus notifikasi K-Maps di Pusat Notifikasi iPhone dan menghentikan navigasi. Notifikasi yang sudah terlanjur diteruskan ke jam GT 5 tidak dapat ditarik kembali oleh aplikasi (batasan Huawei Health).
+- **Sesi latar belakang** disimpan hingga 12 jam agar navigasi bisa dilanjutkan bila proses iOS dihentikan sistem; ini bukan pengganti pengujian pada perjalanan nyata.
 - **Apple ID gratis**: aplikasi yang dipasang lewat Sideloadly berhenti setelah 7 hari dan perlu dipasang ulang (akun Developer Program berbayar: 1 tahun).
 - K-Maps tidak berafiliasi dengan Apple, Huawei, Xiaomi, atau Zepp. Nama dan merek dagang milik pemiliknya masing-masing.
 

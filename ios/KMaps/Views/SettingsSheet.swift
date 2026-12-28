@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Pengaturan K-Maps: kanal notifikasi jam (format minimalis), peta Apple Maps, suara & kecepatan.
+/// Pengaturan K-Maps: kanal notifikasi jam (5 gaya pilihan), peta Apple Maps, suara & kecepatan.
 struct SettingsSheet: View {
     @EnvironmentObject var model: AppModel
 
@@ -146,19 +146,30 @@ struct SettingsSheet: View {
                 .controlSize(.small)
             }
 
-            WatchNotificationPreview(
-                sample: previewSample,
-                autoDismissSeconds: model.watchAutoDismissSeconds
-            )
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Satu bahasa visual yang tenang")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Gaya Notifikasi")
                     .font(.system(size: 13, weight: .bold, design: .rounded))
-                Text("Judul berisi jarak dan arah (mis. \"200 m · Kiri\"), isi berisi satu panah tipis dan nama jalan (mis. \"← Jl. Jend. Sudirman\"). Tanpa gambar blok emoji, mudah dibaca sekilas di layar jam.")
+                Text("Pilih tampilan notifikasi jam dari 5 gaya. Pratinjau di bawah mengikuti gaya yang dipilih.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 6) {
+                    ForEach(WatchNotificationStyle.allCases) { style in
+                        styleRow(style)
+                    }
+                }
             }
+
+            WatchNotificationPreview(
+                sample: previewSample,
+                style: model.watchNotificationStyle,
+                autoDismissSeconds: model.watchAutoDismissSeconds
+            )
+
+            Text("Notifikasi belokan memakai gaya yang dipilih. \"Ringkas\" adalah default; gaya lain menampilkan panah besar atau detail lebih lengkap.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Auto-Hapus Notifikasi")
@@ -204,7 +215,7 @@ struct SettingsSheet: View {
                 PrimaryActionButton(title: "Kirim Notifikasi Uji ke Jam", systemName: "bell.badge.fill") {
                     model.sendTestNotification()
                 }
-                Text("Contoh berikutnya: \(nextSample.distance) · \(nextSample.kind.titleLabel) • \(nextSample.road). Sampel berputar: kiri, putar balik, bundaran, kanan, lurus.")
+                Text("Contoh berikutnya (\(model.watchNotificationStyle.label)): \(nextSample.distance) · \(nextSample.kind.titleLabel) • \(nextSample.road). Sampel berputar: kiri, putar balik, bundaran, kanan, lurus.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -229,6 +240,58 @@ struct SettingsSheet: View {
             }
             .buttonStyle(PressableStyle(scale: 0.98))
         }
+    }
+
+    /// Baris pilihan gaya notifikasi jam beserta contoh judul & isi.
+    private func styleRow(_ style: WatchNotificationStyle) -> some View {
+        let selected = model.watchNotificationStyle == style
+        let sample = previewSample
+        let formatted = TurnNotificationArt.format(
+            distance: sample.distance,
+            kind: sample.kind,
+            roadOrDetail: sample.road,
+            style: style
+        )
+        return Button {
+            Haptics.select()
+            model.setWatchNotificationStyle(style)
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 18, weight: .bold))
+                    .foregroundStyle(selected ? KMapsTheme.accent : Color.secondary.opacity(0.55))
+                    .padding(.top, 1)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(style.label)
+                        .font(.system(size: 14, weight: .bold, design: .rounded))
+                        .foregroundStyle(.primary)
+                    Text("Judul: \(formatted.title)")
+                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text("Isi: \(formatted.body)")
+                        .font(.system(size: 11, weight: .medium, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                selected ? KMapsTheme.accent.opacity(0.10) : Color.primary.opacity(0.04),
+                in: RoundedRectangle(cornerRadius: 14, style: .continuous)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(selected ? KMapsTheme.accent.opacity(0.55) : Color.clear, lineWidth: 1.2)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PressableStyle(scale: 0.98))
+        .accessibilityLabel("Gaya \(style.label): judul \(formatted.title), isi \(formatted.body)")
     }
 
     // MARK: - Peta
@@ -260,7 +323,7 @@ struct SettingsSheet: View {
                     .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(KMapsTheme.accent)
                     .padding(.top, 1)
-                Text("Tekan lama peta untuk menjatuhkan pin, lalu pilih Rute, Rumah, Kantor, atau Favorit.")
+                Text("Tekan lama peta untuk menjatuhkan pin, lalu pilih Rute, Rumah, Kantor, atau Favorit. Saat menyimpan tempat, pilih \"Pilih titik di peta\" untuk menggeser pin bebas.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -360,8 +423,8 @@ struct SettingsSheet: View {
     }
 
     private var appVersionText: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
-        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.1"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "2"
         return "\(version) (\(build))"
     }
 }
@@ -426,13 +489,19 @@ struct ChoiceChip: View {
     }
 }
 
-/// Pratinjau notifikasi jam K-Maps: judul `jarak · arah`, panah tipis dalam cincin aurora, dan nama jalan.
+/// Pratinjau notifikasi jam K-Maps sesuai gaya terpilih (judul + isi persis seperti yang dikirim).
 struct WatchNotificationPreview: View {
     let sample: WatchNotificationSample
+    let style: WatchNotificationStyle
     let autoDismissSeconds: Int
 
     private var formatted: (title: String, body: String) {
-        TurnNotificationArt.format(distance: sample.distance, kind: sample.kind, roadOrDetail: sample.road)
+        TurnNotificationArt.format(
+            distance: sample.distance,
+            kind: sample.kind,
+            roadOrDetail: sample.road,
+            style: style
+        )
     }
 
     var body: some View {
@@ -440,7 +509,7 @@ struct WatchNotificationPreview: View {
             HStack(spacing: 6) {
                 Image(systemName: "applewatch")
                     .font(.system(size: 11, weight: .bold))
-                Text("K-MAPS • NOTIFIKASI JAM")
+                Text("K-MAPS • \(style.label.uppercased())")
                     .font(.system(size: 10, weight: .heavy, design: .rounded))
                     .tracking(0.8)
                 Spacer(minLength: 0)
@@ -449,33 +518,35 @@ struct WatchNotificationPreview: View {
             }
             .foregroundStyle(Color.white.opacity(0.55))
 
-            Text(formatted.title)
-                .font(.system(size: 27, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.72)
-                .contentTransition(.numericText())
-
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 11) {
                 ZStack {
-                    Circle()
-                        .stroke(KMapsTheme.accentGradient, lineWidth: 1.6)
-                        .frame(width: 38, height: 38)
-                    Circle()
-                        .fill(KMapsTheme.accent.opacity(0.12))
-                        .frame(width: 31, height: 31)
-                    Text(sample.kind.glyph)
-                        .font(.system(size: 18, weight: .semibold, design: .rounded))
-                        .foregroundStyle(KMapsTheme.accentBright)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(KMapsTheme.accentGradient)
+                        .frame(width: 30, height: 30)
+                    Image(systemName: "location.north.line.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(.white)
                 }
-                Text(sample.road)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.86))
-                    .lineLimit(1)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(formatted.title)
+                        .font(.system(size: style.usesBigEmojiArrow ? 28 : 24, weight: .heavy, design: .rounded))
+                        .foregroundStyle(.white)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.65)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .contentTransition(.numericText())
+                    Text(formatted.body)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.88))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.78)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Spacer(minLength: 0)
                 Text("sekarang")
                     .font(.system(size: 10, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white.opacity(0.45))
+                    .padding(.top, 4)
             }
         }
         .padding(15)
@@ -504,6 +575,7 @@ struct WatchNotificationPreview: View {
         )
         .shadow(color: Color.black.opacity(0.30), radius: 12, x: 0, y: 6)
         .animation(.spring(response: 0.35, dampingFraction: 0.82), value: sample)
+        .animation(.spring(response: 0.35, dampingFraction: 0.82), value: style)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Pratinjau notifikasi jam: \(formatted.title). \(formatted.body).")
     }

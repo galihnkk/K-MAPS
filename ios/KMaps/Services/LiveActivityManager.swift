@@ -79,4 +79,19 @@ final class LiveActivityManager {
         lastActivityEnd = Date()
         Task { await activity.end(nil, dismissalPolicy: .immediate) }
     }
+
+    /// Akhiri semua Live Activity K-Maps, termasuk sisa proses sebelumnya (mis. setelah tutup paksa).
+    func endAll() {
+        activity = nil
+        lastState = nil
+        lastAttributes = nil
+        lastActivityEnd = Date()
+        let active = Activity<NavActivityAttributes>.activities
+        guard !active.isEmpty else { return }
+        Task {
+            for item in active {
+                await item.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
 }

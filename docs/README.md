@@ -1,6 +1,6 @@
 # Dokumentasi K-Maps
 
-K-Maps adalah aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone) yang menampilkan peta **Apple Maps (MapKit)** dan mengirim setiap belokan sebagai notifikasi lokal ringkas yang diteruskan **Huawei Health** ke **Huawei Watch GT 5**.
+K-Maps adalah aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone) yang menampilkan peta **Apple Maps (MapKit)** dan mengirim setiap belokan sebagai notifikasi lokal (5 gaya pilihan) yang diteruskan **Huawei Health** ke **Huawei Watch GT 5**.
 
 ## Daftar Dokumen
 
@@ -11,14 +11,14 @@ K-Maps adalah aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone)
 | [USAGE.md](USAGE.md) | Semua pengguna | Panduan memakai peta, pencarian, **Rumah/Kantor lewat pencarian atau titik peta**, rute, navigasi, pengaturan jam |
 | [CHECKLIST.md](CHECKLIST.md) | Penguji perangkat nyata | Daftar uji lengkap dengan status jujur (saat ini: **belum dijalankan**) |
 | [TECHNICAL.md](TECHNICAL.md) | Pengembang | Arsitektur, alur data, layanan eksternal, CI/CD, batasan |
-| [CHANGELOG.md](CHANGELOG.md) | Semua | Catatan rilis v1.0.0 |
+| [CHANGELOG.md](CHANGELOG.md) | Semua | Catatan rilis v1.0.1 dan v1.0.0 |
 
 ## Identitas Rilis
 
 | Item | Nilai |
 | --- | --- |
 | Nama aplikasi | **K-Maps** |
-| Versi | `1.0.0` (build `1`) — rilis perdana |
+| Versi | `1.0.1` (build `2`) — pembaruan latar belakang, pemilih titik peta, 5 gaya notifikasi |
 | Bundle id | `id.kmaps.nav` |
 | Ekstensi widget / Live Activity | `id.kmaps.nav.widget` (`K-Maps Widget`) |
 | Target Xcode | `KMaps` + `KMapsWidget` (`ios/KMaps.xcodeproj`, skema `KMaps`) |
@@ -27,5 +27,5 @@ K-Maps adalah aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone)
 
 ## Status Verifikasi
 
-- ✅ **Kompilasi & pengemasan** diverifikasi di GitHub Actions (runner `macos-15`, Xcode 16.4, Simulator + perangkat, unsigned).
+- ⏳ **Kompilasi & pengemasan v1.0.1** menunggu dijalankan di GitHub Actions (runner `macos-15`, Xcode 16.4, Simulator + perangkat, unsigned) setelah perubahan didorong ke repositori. Lihat tab **Actions** untuk status terbaru. Rilis `v1.0.1` belum diterbitkan.
 - ⏳ **Pengujian di iPhone fisik dan Huawei Watch GT 5 belum dijalankan.** Semua butir di [CHECKLIST.md](CHECKLIST.md) berstatus `BELUM DIJALANKAN` sampai ada bukti dari perangkat nyata.

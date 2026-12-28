@@ -57,8 +57,15 @@ struct ContentView: View {
         }
         .onAppear { model.onAppear() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active {
+            switch phase {
+            case .active:
                 model.onBecomeActive()
+            case .background:
+                model.onEnterBackground()
+            case .inactive:
+                break
+            @unknown default:
+                break
             }
         }
         .sheet(item: $model.activeSheet) { sheet in

@@ -121,7 +121,7 @@ struct SavedPlace: Codable, Hashable, Identifiable {
     }
 }
 
-struct PlaceSuggestion: Identifiable, Hashable {
+struct PlaceSuggestion: Identifiable, Hashable, Codable {
     var name: String
     var subtitle: String
     var location: LatLon
@@ -132,7 +132,7 @@ struct PlaceSuggestion: Identifiable, Hashable {
 
 // MARK: - Rute
 
-struct NavStep: Hashable {
+struct NavStep: Hashable, Codable {
     var maneuver: String
     var streetName: String
     var instruction: String
@@ -142,14 +142,14 @@ struct NavStep: Hashable {
     var durationSeconds: Double
 }
 
-struct RouteWaypoint: Hashable {
+struct RouteWaypoint: Hashable, Codable {
     var name: String
     var location: LatLon
     var elevationM: Double = .nan
     var shapeIndex: Int = 0
 }
 
-struct RouteResult {
+struct RouteResult: Codable {
     var mode: VehicleMode
     var geometry: [LatLon]
     var cumulativeMeters: [Double]

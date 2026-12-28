@@ -25,6 +25,9 @@ enum SavePlaceKind: String, CaseIterable, Identifiable {
 /// rute, navigasi, suara, notifikasi, Live Activity, POI, dan perekam perjalanan.
 @MainActor
 final class AppModel: ObservableObject {
+    /// Instance tunggal agar `KMapsAppDelegate` (tutup paksa / latar belakang) selalu
+    /// berbicara dengan model yang sama dengan yang dipakai SwiftUI.
+    static let shared = AppModel()
 
     // MARK: - Layanan
     let settings = SettingsStore()
@@ -93,6 +96,7 @@ final class AppModel: ObservableObject {
     @Published var turnNotificationsEnabled = true
     @Published var watchAutoDismissSeconds = 5
     @Published var watchCooldownSeconds = 5
+    @Published var watchNotificationStyle: WatchNotificationStyle = .ringkas
     @Published var lastTestSample: WatchNotificationSample?
     @Published var speedLimitSetting = -1
     @Published var home: SavedPlace?
@@ -111,6 +115,16 @@ final class AppModel: ObservableObject {
     private var enrichmentTask: Task<Void, Never>?
     private var noticeTask: Task<Void, Never>?
     private var turnGate = TurnNotificationGate()
+    private var isRestoringSession = false
+    private var lastPersistedViaCount = -1
+    /// Batas umur snapshot sesi agar sesi lama tidak dihidupkan kembali secara tak sengaja.
+    private static let maxSessionAge: TimeInterval = 12 * 60 * 60
+    /// Notifikasi yang membuka/melanjutkan tampilan navigasi saat diketuk.
+    private static let navigationNotificationIds: Set<String> = [
+        NotificationIds.turn, NotificationIds.overspeed, NotificationIds.offRoute,
+        NotificationIds.arrival, NotificationIds.headingBack, NotificationIds.reroute,
+        NotificationIds.start
+    ]
 
     var selectedRoute: RouteResult? { routes[safe: selectedRouteIndex] }
     var mapRotation: Double { (isNavigating && !northUpLocked) ? -headingDeg * .pi / 180.0 : 0 }
@@ -119,6 +133,9 @@ final class AppModel: ObservableObject {
 
     init() {
         reloadSettings()
+        NotificationService.shared.onNotificationTap = { [weak self] id in
+            Task { @MainActor in self?.handleNotificationTap(id) }
+        }
         location.onLocation = { [weak self] loc in
             Task { @MainActor in self?.handleLocation(loc) }
         }
@@ -138,6 +155,9 @@ final class AppModel: ObservableObject {
     func onAppear() {
         guard !didAppear else { return }
         didAppear = true
+        // Lanjutkan sesi navigasi yang tersimpan (mis. proses dimatikan sistem di latar belakang
+        // atau aplikasi dibuka dari ketukan notifikasi jam).
+        restoreNavigationSessionIfNeeded()
         location.start()
         Task {
             _ = await NotificationService.shared.requestAuthorization()
@@ -146,7 +166,42 @@ final class AppModel: ObservableObject {
     }
 
     func onBecomeActive() {
+        restoreNavigationSessionIfNeeded()
         Task { await refreshNotificationStatus() }
+    }
+
+    /// Dipanggil saat aplikasi masuk latar belakang (pindah ke Instagram, mengunci layar, dll.).
+    /// Navigasi TIDAK dihentikan: snapshot disimpan agar bisa dilanjutkan, dan GPS tetap berjalan.
+    func onEnterBackground() {
+        if isNavigating {
+            saveNavigationSession()
+            location.resumeIfAuthorized()
+        }
+    }
+
+    /// Dipanggil dari `applicationWillTerminate` saat pengguna menutup paksa aplikasi dari app switcher.
+    /// Menghentikan navigasi, menghapus snapshot, dan menghapus semua notifikasi K-Maps.
+    func handleForceQuit() {
+        NavigationSessionStore.clear()
+        NotificationService.shared.clearAllNotifications()
+        liveActivity.endAll()
+        speech.stop()
+        location.stop()
+        isNavigating = false
+        isRestoringSession = false
+        engine = nil
+        hud = NavHUD()
+        activeSheet = nil
+        selectedPlace = nil
+        destinationName = ""
+        viaPoints = []
+        routes = []
+        selectedRouteIndex = 0
+        droppedPin = nil
+        isGpxRoute = false
+        isRouting = false
+        turnGate.reset()
+        lastPersistedViaCount = -1
     }
 
     func refreshNotificationStatus() async {
@@ -167,6 +222,7 @@ final class AppModel: ObservableObject {
         turnNotificationsEnabled = settings.turnNotificationsEnabled
         watchAutoDismissSeconds = settings.watchAutoDismissSeconds
         watchCooldownSeconds = settings.watchCooldownSeconds
+        watchNotificationStyle = settings.watchNotificationStyle
         speedLimitSetting = settings.speedLimitSetting
         home = settings.home
         work = settings.work
@@ -561,13 +617,15 @@ final class AppModel: ObservableObject {
         if !hasFix {
             showNotice("Menunggu sinyal GPS. Tetap di tempat terbuka bila belum ada titik biru.")
         }
+        saveNavigationSession()
     }
 
     private func handle(_ events: [NavEvent]) {
         for event in events {
             switch event {
             case .speak(let text):
-                if voiceEnabled {
+                // Saat memulihkan sesi, jangan ulangi pengumuman suara yang sudah lewat.
+                if voiceEnabled && !isRestoringSession {
                     speech.speak(text, enabled: true)
                 }
             case .notify(let title, let body, let id):
@@ -621,6 +679,7 @@ final class AppModel: ObservableObject {
                 )
             }
             self.applyHUD()
+            self.saveNavigationSession()
         }
     }
 
@@ -636,6 +695,7 @@ final class AppModel: ObservableObject {
             routes = [eng.route]
             selectedRouteIndex = 0
             applyHUD()
+            saveNavigationSession()
         }
     }
 
@@ -649,8 +709,14 @@ final class AppModel: ObservableObject {
         engine = nil
         hud = NavHUD()
         turnGate.reset()
+        lastPersistedViaCount = -1
+        NavigationSessionStore.clear()
         liveActivity.end()
-        NotificationService.shared.cancelNavigationNotifications()
+        // Saat tiba, biarkan notifikasi "Tiba di Tujuan"/"Kembali ke Titik Awal" yang baru
+        // dijadwalkan tetap tampil; notifikasi belokan sebelumnya tetap dibersihkan.
+        NotificationService.shared.cancelNavigationNotifications(
+            keeping: arrived ? [NotificationIds.arrival] : []
+        )
         if arrived {
             viaPoints = []
         }
@@ -682,6 +748,9 @@ final class AppModel: ObservableObject {
         h.destinationLabel = destinationName
         hud = h
         if isNavigating {
+            if let eng = engine, eng.viaPoints.count != lastPersistedViaCount {
+                saveNavigationSession()
+            }
             liveActivity.update(
                 hud: h,
                 destination: h.headingBack ? "Titik Awal" : destinationName,
@@ -692,7 +761,7 @@ final class AppModel: ObservableObject {
         refreshMapContent()
     }
 
-    /// Kirim notifikasi belokan minimalis (judul `jarak · arah` + isi `glyph nama jalan`)
+    /// Kirim notifikasi belokan sesuai gaya pilihan pengguna
     /// dengan filter anti-spam: hanya saat arah/jalan berubah, melewati 100 m/50 m, atau jeda habis.
     private func maybeSendWatchTurnNotification(_ h: NavHUD) {
         guard turnNotificationsEnabled, !h.offRoute else { return }
@@ -701,7 +770,8 @@ final class AppModel: ObservableObject {
         let formatted = TurnNotificationArt.format(
             distance: TurnNotificationArt.distanceText(meters: h.distanceToTurn),
             kind: kind,
-            roadOrDetail: detail
+            roadOrDetail: detail,
+            style: watchNotificationStyle
         )
         let signature = formatted.title + "|" + formatted.body
         let now = Date().timeIntervalSinceReferenceDate
@@ -798,6 +868,11 @@ final class AppModel: ObservableObject {
         let value = seconds.clamped(to: 0...300)
         watchCooldownSeconds = value
         settings.watchCooldownSeconds = value
+    }
+
+    func setWatchNotificationStyle(_ style: WatchNotificationStyle) {
+        watchNotificationStyle = style
+        settings.watchNotificationStyle = style
     }
 
     func setSpeedLimitSetting(_ value: Int) {
@@ -1033,14 +1108,128 @@ final class AppModel: ObservableObject {
 
     private func deliverTestNotification() {
         let sample = NotificationService.shared.sendTurnTestNotification(
-            autoDismissSeconds: watchAutoDismissSeconds
+            autoDismissSeconds: watchAutoDismissSeconds,
+            style: watchNotificationStyle
         )
         lastTestSample = sample
-        showNotice("Notifikasi uji dikirim: \(sample.distance) · \(sample.kind.titleLabel). Periksa iPhone dan jam.")
+        showNotice("Notifikasi uji (\(watchNotificationStyle.label)) dikirim: \(sample.distance) · \(sample.kind.titleLabel). Periksa iPhone dan jam.")
     }
 
     /// Sampel berikutnya yang akan dikirim tombol uji (untuk teks di Pengaturan).
     var nextTestSample: WatchNotificationSample {
         TurnNotificationArt.samples[NotificationService.shared.nextTestIndex % TurnNotificationArt.samples.count]
+    }
+
+    // MARK: - Daur hidup sesi navigasi (lanjut di latar belakang, reset saat ditutup)
+
+    /// Simpan snapshot sesi navigasi aktif. Dipanggil saat mulai, rute berubah, dan saat masuk latar belakang.
+    private func saveNavigationSession() {
+        guard isNavigating, let eng = engine else { return }
+        let dest = selectedPlace ?? PlaceSuggestion(
+            name: destinationName,
+            subtitle: "",
+            location: eng.destination,
+            distanceMeters: nil
+        )
+        let snapshot = NavigationSessionSnapshot(
+            destination: dest,
+            destinationName: destinationName,
+            route: eng.route,
+            viaPoints: eng.viaPoints,
+            vehicle: vehicle,
+            isGpxRoute: isGpxRoute,
+            avoidTolls: avoidTolls,
+            headingBack: eng.headingBack,
+            lastLocation: lastRawLocation.map { LatLon($0.coordinate) } ?? (hasFix ? currentLocation : nil),
+            savedAt: Date()
+        )
+        NavigationSessionStore.save(snapshot)
+        lastPersistedViaCount = eng.viaPoints.count
+    }
+
+    /// Lanjutkan navigasi dari snapshot bila ada dan belum kedaluwarsa.
+    private func restoreNavigationSessionIfNeeded() {
+        guard !isNavigating else { return }
+        guard let snap = NavigationSessionStore.load() else { return }
+        let age = Date().timeIntervalSince(snap.savedAt)
+        let isValid = snap.route.geometry.count >= 2
+            && snap.destination.location.isValid
+            && age >= -60
+            && age <= Self.maxSessionAge
+        guard isValid else {
+            NavigationSessionStore.clear()
+            liveActivity.endAll()
+            NotificationService.shared.cancelNavigationNotifications()
+            return
+        }
+
+        let eng = NavigationEngine(
+            route: snap.route,
+            mode: snap.vehicle,
+            destination: snap.destination.location,
+            destinationName: snap.destinationName,
+            viaPoints: snap.viaPoints,
+            isGpx: snap.isGpxRoute,
+            speedLimitSetting: speedLimitSetting,
+            northUpLocked: northUpLocked,
+            voiceEnabled: voiceEnabled,
+            headingBack: snap.headingBack
+        )
+        eng.updateHeading(headingDeg)
+        engine = eng
+        selectedPlace = snap.destination
+        destinationName = snap.destinationName.isEmpty ? "Tujuan" : snap.destinationName
+        viaPoints = snap.viaPoints
+        vehicle = snap.vehicle
+        avoidTolls = snap.avoidTolls
+        isGpxRoute = snap.isGpxRoute
+        routes = [eng.route]
+        selectedRouteIndex = 0
+        weatherSummary = nil
+        routingError = nil
+        isRouting = false
+        isNavigating = true
+        activeSheet = nil
+        droppedPin = nil
+        turnGate.reset()
+        lastPersistedViaCount = eng.viaPoints.count
+        location.setActivityType(for: snap.vehicle)
+        location.requestAlwaysIfNeeded()
+        location.resumeIfAuthorized()
+
+        // Pulihkan posisi terakhir agar HUD tidak kosong sebelum GPS pertama masuk.
+        isRestoringSession = true
+        if let saved = snap.lastLocation, saved.isValid {
+            currentLocation = saved
+            hasFix = true
+            let loc = CLLocation(latitude: saved.lat, longitude: saved.lon)
+            lastRawLocation = loc
+            let events = eng.update(location: loc)
+            handle(events)
+        }
+        isRestoringSession = false
+
+        guard isNavigating else { return }
+        applyHUD()
+        if hasFix {
+            bridge.center(on: currentLocation, zoom: 17.0)
+        } else {
+            bridge.fit(eng.route.geometry)
+        }
+        showNotice("Navigasi dilanjutkan ke \(destinationName).")
+        saveNavigationSession()
+    }
+
+    /// Pengguna mengetuk notifikasi K-Maps: pastikan layar navigasi (bukan layar kosong) yang tampil.
+    private func handleNotificationTap(_ id: String) {
+        guard Self.navigationNotificationIds.contains(id) else { return }
+        if !isNavigating {
+            restoreNavigationSessionIfNeeded()
+        }
+        guard isNavigating else { return }
+        activeSheet = nil
+        if hasFix {
+            bridge.center(on: currentLocation, zoom: 17.0)
+        }
     }
 }

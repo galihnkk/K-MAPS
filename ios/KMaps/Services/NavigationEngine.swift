@@ -65,7 +65,8 @@ final class NavigationEngine {
         isGpx: Bool = false,
         speedLimitSetting: Int = -1,
         northUpLocked: Bool = false,
-        voiceEnabled: Bool = true
+        voiceEnabled: Bool = true,
+        headingBack: Bool = false
     ) {
         var r = route
         if r.steps.isEmpty {
@@ -82,6 +83,7 @@ final class NavigationEngine {
         self.destinationName = destinationName
         self.viaPoints = viaPoints
         self.isGpx = isGpx
+        self.headingBack = headingBack
         self.speedLimitSetting = speedLimitSetting
         self.northUpLocked = northUpLocked
         self.voiceEnabled = voiceEnabled

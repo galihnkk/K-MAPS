@@ -32,13 +32,14 @@ Huawei Watch GT 5 dipakai sebagai **layar notifikasi**. Tidak ada aplikasi jam y
 
 ## 4. Menguji
 
-1. Di iPhone buka **K-Maps → Pengaturan → Notifikasi Jam → Kirim Notifikasi Uji ke Jam**.
-2. Notifikasi pertama berjudul **`200 m · Kiri`** dengan isi **`← Jl. Jend. Sudirman`** harus:
+1. Di iPhone buka **K-Maps → Pengaturan → Notifikasi Jam**. Pilih salah satu dari **5 gaya** (default **Ringkas**). Pratinjau dan baris contoh di Pengaturan langsung mengikuti gaya tersebut.
+2. Ketuk **Kirim Notifikasi Uji ke Jam**. Untuk gaya **Ringkas**, notifikasi pertama berjudul **`200 m · Kiri`** dengan isi **`← Jl. Jend. Sudirman`** dan harus:
    - muncul sebagai banner di iPhone, dan
    - muncul di layar GT 5 (dengan getar) dalam beberapa detik, dan
    - tetap terlihat di jam saat iPhone terkunci (bila **Auto-Hapus** disetel `Tetap Tampil`; dengan auto-hapus 5 dtk, notifikasi hilang dari Pusat Notifikasi iPhone setelah ±5 dtk selama aplikasi aktif — di jam perilakunya mengikuti Huawei Health).
-3. Tekan tombol uji lagi: sampel berputar **`50 m · Putar Balik`**, **`300 m · Bundaran`**, **`150 m · Kanan`**, **`500 m · Lurus`**. Di Pengaturan juga ada pratinjau langsung dan pilihan **Auto-Hapus** (3/5/8 dtk atau Tetap Tampil) serta **Anti-Spam** (Jeda 5/10 dtk atau Tanpa Jeda).
-4. Uji berikutnya: jalankan navigasi rute nyata dan pastikan notifikasi belokan (judul `jarak · arah` + isi panah tipis + nama jalan), tiba di tujuan, dan Heading Back muncul di jam. Notifikasi tidak dikirim setiap detik: hanya saat arah/jalan berubah, melewati ambang **100 m / 50 m**, atau jeda anti-spam habis. Catat hasilnya di [CHECKLIST.md](CHECKLIST.md).
+3. Tekan tombol uji lagi: sampel berputar (kiri 200 m, putar balik 50 m, bundaran 300 m, kanan 150 m, lurus 500 m) dengan gaya terpilih. Gaya **Panah Besar** misalnya menampilkan judul **`⬅️ Kiri`** dan isi **`200 m · Jl. Jend. Sudirman`**; lihat tabel gaya di [USAGE.md](USAGE.md). Di Pengaturan juga ada pilihan **Auto-Hapus** (3/5/8 dtk atau Tetap Tampil) serta **Anti-Spam** (Jeda 5/10 dtk atau Tanpa Jeda).
+4. Uji berikutnya: jalankan navigasi rute nyata dan pastikan notifikasi belokan, tiba di tujuan, dan Heading Back muncul di jam. Notifikasi tidak dikirim setiap detik: hanya saat arah/jalan berubah, melewati ambang **100 m / 50 m**, atau jeda anti-spam habis. Catat hasilnya di [CHECKLIST.md](CHECKLIST.md).
+5. Uji daur hidup: saat navigasi aktif, pindah ke aplikasi lain atau kunci iPhone lalu kembali — rute tidak boleh reset. Ketuk notifikasi K-Maps di iPhone untuk memastikan layar navigasi aktif terbuka. Lalu **tutup paksa** K-Maps dari app switcher: navigasi berhenti dan notifikasi K-Maps di Pusat Notifikasi iPhone hilang. Catat juga apakah notifikasi yang sudah tampil di jam ikut hilang atau tetap ada (K-Maps tidak bisa menarik notifikasi yang sudah diteruskan Huawei Health).
 
 ## 5. Bila notifikasi tidak muncul di jam
 
@@ -55,3 +56,4 @@ Huawei Watch GT 5 dipakai sebagai **layar notifikasi**. Tidak ada aplikasi jam y
 - Jam tidak menampilkan peta, panah rute, atau sisa jarak yang diperbarui terus-menerus; informasi di jam hanya berupa notifikasi peristiwa (belokan, tiba, keluar jalur, Heading Back, melebihi batas kecepatan, rute dihitung ulang).
 - K-Maps tidak bisa membaca notifikasi Google Maps atau aplikasi navigasi lain di iPhone (batasan iOS: tidak ada NotificationListener). Instruksi belokan dihitung sendiri oleh mesin navigasi K-Maps.
 - Latensi notifikasi di jam bergantung pada Huawei Health (biasanya beberapa detik).
+- Menutup paksa K-Maps menghapus notifikasi K-Maps di Pusat Notifikasi iPhone. Notifikasi yang sudah terlanjur diteruskan ke jam GT 5 tidak dapat ditarik kembali oleh aplikasi (batasan Huawei Health).

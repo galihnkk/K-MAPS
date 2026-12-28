@@ -21,7 +21,7 @@ struct PlacesSheet: View {
                         Button {
                             model.prepareSavePlace(kind: .home)
                         } label: {
-                            addRow(title: "Atur Rumah", subtitle: "Cari tempat, pakai lokasi GPS, atau titik peta", icon: "house", tint: .blue)
+                            addRow(title: "Atur Rumah", subtitle: "Cari tempat, lokasi GPS, atau pilih titik di peta", icon: "house", tint: .blue)
                         }
                     }
                     if let work = model.work {
@@ -37,13 +37,13 @@ struct PlacesSheet: View {
                         Button {
                             model.prepareSavePlace(kind: .work)
                         } label: {
-                            addRow(title: "Atur Kantor", subtitle: "Cari tempat, pakai lokasi GPS, atau titik peta", icon: "briefcase", tint: .indigo)
+                            addRow(title: "Atur Kantor", subtitle: "Cari tempat, lokasi GPS, atau pilih titik di peta", icon: "briefcase", tint: .indigo)
                         }
                     }
                 } header: {
                     Text("Rumah & Kantor")
                 } footer: {
-                    Text("Bisa juga lewat peta: tekan lama titik tujuan, lalu pilih Rumah atau Kantor.")
+                    Text("Bisa lewat Simpan Tempat → Pilih titik di peta, atau tekan lama peta lalu pilih Rumah/Kantor.")
                 }
 
                 Section("Favorit (\(model.favorites.count))") {

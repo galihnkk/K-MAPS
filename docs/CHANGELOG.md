@@ -2,6 +2,37 @@
 
 Semua perubahan penting proyek ini dicatat di dokumen ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [1.0.1] — 2026-12-28
+
+Pemeliharaan **K-Maps v1.0.1** (build `2`): navigasi tahan pindah aplikasi, pemilih titik peta, dan 5 gaya notifikasi jam.
+
+### Ditambahkan
+
+- **5 gaya notifikasi jam** yang bisa dipilih di **Pengaturan → Notifikasi Jam**:
+  - **Ringkas** (default): judul `200 m · Kiri`, isi `← Jl. Jend. Sudirman`.
+  - **Panah Besar**: judul `⬅️ Kiri`, isi `200 m · Jl. Jend. Sudirman`.
+  - **Jarak Besar**: judul `200 m`, isi `⬅️ Kiri · Jl. Jend. Sudirman`.
+  - **Lengkap**: judul `200 m · Belok kiri`, isi `⬅️ Kiri di Jl. Jend. Sudirman`.
+  - **Klasik**: judul `Kiri dalam 200 m`, isi `Belok kiri ke Jl. Jend. Sudirman`.
+- Pratinjau notifikasi jam di Pengaturan mengikuti gaya terpilih; tombol uji mengirim sampel berputar dengan gaya tersebut.
+- **Pemilih titik di peta** (`MapPickerSheet`) di lembar Simpan Tempat: geser peta di bawah pin tetap, alamat/nama tempat diisi lewat reverse geocoding Apple, tombol **Pilih Titik Ini** dan **kembali ke lokasi saya**.
+- **Sesi navigasi tahan latar belakang** (`NavigationSessionStore`): snapshot rute, tujuan, moda, titik singgah, status Heading Back, dan posisi terakhir disimpan saat mulai/reroute/Heading Back/masuk latar belakang, lalu dipulihkan saat aplikasi dibuka kembali.
+- `KMapsAppDelegate` (`UIApplicationDelegate`) untuk memasang delegate notifikasi sejak peluncuran, menyimpan snapshot saat masuk latar belakang, dan menjalankan pembersihan saat aplikasi ditutup paksa.
+
+### Diubah
+
+- **Pindah aplikasi tidak mereset navigasi**: membuka aplikasi lain, mengunci layar, atau kembali dari latar belakang mempertahankan rute, tujuan, HUD, dan notifikasi. Bila proses iOS dihentikan di latar belakang, sesi dipulihkan otomatis (berlaku hingga 12 jam).
+- **Ketuk notifikasi K-Maps** kini membuka/melanjutkan layar navigasi yang sedang berjalan, bukan layar kosong; ketukan yang tiba sebelum UI siap ditampung sementara.
+- **Tutup paksa** dari app switcher menghentikan navigasi, menghapus snapshot sesi, mengakhiri Live Activity, menghentikan GPS/suara, serta menghapus notifikasi K-Maps yang belum dan sudah tampil di Pusat Notifikasi iPhone. Notifikasi yang sudah terlanjur diteruskan ke jam GT 5 tidak bisa ditarik kembali oleh aplikasi (batasan Huawei Health).
+- Navigasi yang selesai/dihentikan biasa menghapus snapshot, sehingga tidak dilanjutkan pada pembukaan berikutnya.
+- Teks bantuan di Pengaturan, lembar Simpan Tempat, Tempat Tersimpan, dan Panduan diperbarui untuk pemilih titik peta, gaya notifikasi, dan perilaku daur hidup.
+- Versi dinaikkan ke `1.0.1` (build `2`).
+
+### Catatan Rilis
+
+- IPA yang dibagikan **belum ditandatangani**; pasang dengan Apple ID Anda melalui Sideloadly/AltStore/Xcode.
+- Status kompilasi CI tercantum di README/tab Actions; pengujian di iPhone fisik dan Huawei Watch GT 5 (termasuk skenario pindah aplikasi, ketuk notifikasi, dan tutup paksa) belum dijalankan — lihat `docs/CHECKLIST.md`.
+
 ## [1.0.0] — 2026-12-27
 
 Rilis perdana **K-Maps**: navigasi iPhone untuk Huawei Watch GT 5.
@@ -37,4 +68,5 @@ Rilis perdana **K-Maps**: navigasi iPhone untuk Huawei Watch GT 5.
 - IPA yang dibagikan **belum ditandatangani**; pasang dengan Apple ID Anda melalui Sideloadly/AltStore/Xcode.
 - Kompilasi diverifikasi lewat CI; pengujian di iPhone fisik dan Huawei Watch GT 5 belum dijalankan (lihat `docs/CHECKLIST.md`).
 
+[1.0.1]: https://github.com/galihnkk/K-MAPS/releases/tag/v1.0.1
 [1.0.0]: https://github.com/galihnkk/K-MAPS/releases/tag/v1.0.0

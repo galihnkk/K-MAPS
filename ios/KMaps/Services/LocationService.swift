@@ -69,6 +69,12 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         manager.startUpdatingHeading()
     }
 
+    /// Hentikan pembaruan lokasi & heading (mis. saat aplikasi ditutup paksa).
+    func stop() {
+        manager.stopUpdatingLocation()
+        manager.stopUpdatingHeading()
+    }
+
     // MARK: - CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

@@ -13,6 +13,7 @@ struct SavePlaceSheet: View {
     @State private var selectedLocation: LatLon?
     @State private var locationLabel = ""
     @State private var didInit = false
+    @State private var showMapPicker = false
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -35,6 +36,29 @@ struct SavePlaceSheet: View {
                 }
 
                 Section("Pilih Lokasi") {
+                    Button {
+                        Haptics.select()
+                        showMapPicker = true
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: "mappin.and.ellipse")
+                                .foregroundStyle(KMapsTheme.accent)
+                                .frame(width: 22)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Pilih titik di peta")
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(.primary)
+                                Text("Geser peta dan letakkan pin seperti Google Maps")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+
                     Button {
                         Haptics.select()
                         useCurrentLocation()
@@ -181,6 +205,22 @@ struct SavePlaceSheet: View {
             scheduleSearch(text)
         }
         .onDisappear { searchTask?.cancel() }
+        .sheet(isPresented: $showMapPicker) {
+            MapPickerSheet(
+                initial: selectedLocation ?? (model.hasFix ? model.currentLocation : .defaultLocation),
+                kindLabel: model.saveKind.label
+            ) { location, address in
+                let cleanAddress = address?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                let label = cleanAddress.isEmpty ? "Titik peta" : cleanAddress
+                selectLocation(
+                    location,
+                    label: label,
+                    replaceName: model.saveKind == .favorite,
+                    fallbackName: cleanAddress.isEmpty ? nil : cleanAddress
+                )
+            }
+            .environmentObject(model)
+        }
     }
 
     // MARK: - Bagian lokasi terpilih
@@ -205,7 +245,7 @@ struct SavePlaceSheet: View {
                 Image(systemName: "mappin.slash")
                     .foregroundStyle(KMapsTheme.amber)
                     .padding(.top, 1)
-                Text("Belum ada lokasi. Cari tempat, pakai lokasi GPS saat ini, atau tekan lama peta lalu pilih \(model.saveKind.label).")
+                Text("Belum ada lokasi. Pilih titik di peta, cari tempat, pakai lokasi GPS saat ini, atau tekan lama peta lalu pilih \(model.saveKind.label).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

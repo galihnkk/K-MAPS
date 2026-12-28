@@ -15,7 +15,7 @@ Saat GPS pertama kali terkunci, peta otomatis memusat ke posisi Anda dan penanda
 
 ## 2. Mengatur Rumah & Kantor
 
-Ada tiga cara, semuanya tersedia:
+Ada empat cara, semuanya tersedia:
 
 ### A. Dari pencarian tempat
 1. Ketuk chip **Rumah** (atau **Kantor**) saat belum diatur — atau buka **Favorit → Atur Rumah / Atur Kantor**.
@@ -27,7 +27,14 @@ Ada tiga cara, semuanya tersedia:
 2. Ketuk **Gunakan lokasi saya saat ini**.
 3. Beri nama bila perlu, lalu **Simpan**.
 
-### C. Dari titik di peta (tekan lama)
+### C. Dari pemilih titik di peta (ala Google Maps)
+1. Buka lembar **Simpan Tempat** (dari chip **Rumah** / **Kantor** yang belum diatur, **Atur Rumah/Kantor**, atau chip **Simpan** untuk Favorit).
+2. Ketuk **Pilih titik di peta**.
+3. Geser peta hingga pin di tengah kartu berada tepat di lokasi yang diinginkan. Nama tempat/alamat di kartu bawah diperbarui otomatis (butuh internet).
+4. Ketuk **Pilih Titik Ini**. Lokasi dan nama (bila masih kosong/default) terisi di lembar Simpan Tempat; ubah nama bila perlu lalu ketuk **Simpan**.
+5. Tombol **lokasi saya** (kanan atas) menggeser peta ke posisi GPS saat ini; **Batal** menutup tanpa mengubah pilihan.
+
+### D. Dari titik di peta (tekan lama)
 1. **Tekan lama** titik tujuan di peta hingga pin muncul dan kartu **Titik Peta** tampil di bawah.
 2. Ketuk **Rumah** atau **Kantor** — titik itu langsung tersimpan dengan nama `Rumah` / `Kantor` (koordinat tersimpan sebagai keterangan).
 3. Untuk **Favorit**, ketuk **Favorit** pada kartu pin → lembar Simpan Tempat terbuka dengan lokasi pin sudah terisi → ubah nama → **Simpan Favorit**.
@@ -76,28 +83,36 @@ Saat navigasi aktif, tekan lama hanya menampilkan pesan agar navigasi dihentikan
 - **Notifikasi jam**: setiap belokan dikirim sebagai notifikasi lokal iPhone yang diteruskan Huawei Health ke GT 5 (lihat bagian 6).
 - **Keluar jalur**: rute biasa dihitung ulang otomatis; GPX memberi peringatan tanpa reroute.
 - **Tiba di tujuan**: notifikasi `Tiba di Tujuan` dan navigasi selesai.
+- **Pindah aplikasi / kunci layar**: navigasi tetap berjalan saat Anda membuka aplikasi lain atau mengunci iPhone. Kembali ke K-Maps menampilkan navigasi yang sama (tidak reset). Bila iOS menghentikan proses di latar belakang, rute & tujuan dipulihkan otomatis (hingga 12 jam) dan muncul pesan "Navigasi dilanjutkan…".
+- **Mengetuk notifikasi K-Maps** (dari Pusat Notifikasi/layar kunci) membuka layar navigasi yang sedang berjalan, bukan layar kosong.
+- **Menutup paksa** K-Maps dari app switcher (geser ke atas) menghentikan navigasi, menghapus notifikasi K-Maps yang belum/sudah tampil di Pusat Notifikasi iPhone, dan menghapus sesi tersimpan; membuka lagi aplikasi dimulai dari awal. Notifikasi yang sudah terlanjur tampil di jam GT 5 tidak bisa ditarik kembali oleh aplikasi.
 
 ## 6. Notifikasi Jam
 
-Format notifikasi dirancang sederhana dan mudah dibaca sekilas:
+Ada **5 gaya notifikasi** yang bisa dipilih di **Pengaturan → Notifikasi Jam**. Contoh untuk belokan kiri 200 m ke Jl. Jend. Sudirman:
 
-```text
-200 m · Kiri
-← Jl. Jend. Sudirman
-```
+| Gaya | Judul | Isi |
+| --- | --- | --- |
+| **Ringkas** (default) | `200 m · Kiri` | `← Jl. Jend. Sudirman` |
+| **Panah Besar** | `⬅️ Kiri` | `200 m · Jl. Jend. Sudirman` |
+| **Jarak Besar** | `200 m` | `⬅️ Kiri · Jl. Jend. Sudirman` |
+| **Lengkap** | `200 m · Belok kiri` | `⬅️ Kiri di Jl. Jend. Sudirman` |
+| **Klasik** | `Kiri dalam 200 m` | `Belok kiri ke Jl. Jend. Sudirman` |
 
-- **Judul** = `jarak · arah` (Title Case: `Kiri`, `Kanan`, `Putar Balik`, `Bundaran`, `Agak Kiri`, `Agak Kanan`, `Lurus`, `Tiba`).
-- **Isi** = satu glyph tipis (`←`, `→`, `↑`, `↖`, `↗`, `↩`, `↻`, `◎`) + nama jalan/detail, dipotong maks. 36 karakter.
+- Arah mengikuti manuver: `Kiri`, `Kanan`, `Putar Balik`, `Bundaran`, `Agak Kiri`, `Agak Kanan`, `Lurus`, `Tiba`.
+- Gaya **Ringkas** memakai satu glyph tipis (`←`, `→`, `↑`, `↖`, `↗`, `↩`, `↻`, `◎`) + nama jalan (maks. 36 karakter). Gaya lain memakai panah emoji besar dan detail hingga 44 karakter.
 - Satu ID notifikasi tetap: notifikasi baru menggantikan yang lama.
 - Notifikasi hanya diperbarui saat arah/jalan berubah, melewati ambang **100 m / 50 m**, atau jeda anti-spam habis.
-- Notifikasi lain memakai bahasa senada tanpa emoji: `Navigasi Dimulai`, `Rute Dihitung Ulang`, `Tiba di Tujuan`, `Kembali ke Titik Awal`, `Keluar Jalur`, `Melebihi Batas Kecepatan`, `Heading Back`.
+- Notifikasi lain memakai bahasa senada: `Navigasi Dimulai`, `Rute Dihitung Ulang`, `Tiba di Tujuan`, `Kembali ke Titik Awal`, `Keluar Jalur`, `Melebihi Batas Kecepatan`, `Heading Back`.
+- Mengetuk notifikasi K-Maps di iPhone membuka layar navigasi yang sedang berjalan. Menutup paksa aplikasi menghapus notifikasi K-Maps dari Pusat Notifikasi iPhone (notifikasi yang sudah terlanjur di jam mengikuti Huawei Health).
 
 Pengaturan di **Pengaturan → Notifikasi Jam**:
 - **Teruskan Belokan ke Jam** (sakelar utama),
-- **Pratinjau** notifikasi jam,
+- **Gaya Notifikasi**: 5 baris pilihan (Ringkas, Panah Besar, Jarak Besar, Lengkap, Klasik) dengan contoh judul & isi; pilihan tersimpan otomatis,
+- **Pratinjau** notifikasi jam sesuai gaya terpilih,
 - **Auto-Hapus Notifikasi**: 3 / 5 / 8 dtk atau Tetap Tampil,
 - **Anti-Spam (Jeda Notifikasi)**: Jeda 5 dtk / Jeda 10 dtk / Tanpa Jeda,
-- **Kirim Notifikasi Uji ke Jam** dengan 5 sampel berputar: `200 m · Kiri`, `50 m · Putar Balik`, `300 m · Bundaran`, `150 m · Kanan`, `500 m · Lurus`,
+- **Kirim Notifikasi Uji ke Jam** dengan 5 sampel berputar (kiri 200 m, putar balik 50 m, bundaran 300 m, kanan 150 m, lurus 500 m) memakai gaya terpilih,
 - tautan **Panduan Huawei Health & GT 5**.
 
 ## 7. Pengaturan Lain
