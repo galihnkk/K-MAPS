@@ -103,7 +103,7 @@ Layanan publik dapat membatasi laju; aplikasi menangani kegagalan dengan fallbac
 5. Kemas `dist/K-Maps-unsigned.ipa` (`Payload/KMaps.app`) dan unggah artifact `KMaps-unsigned-ipa`.
 6. Bila gagal, unggah `build-simulator.log` dan `build-device.log` sebagai artifact `ios-build-logs`.
 
-Rilis `v1.0.1` (build `2`) disiapkan untuk halaman GitHub Releases dengan lampiran `K-Maps-unsigned.ipa`; rilis `v1.0.0` tetap tersedia sebagai arsip.
+Rilis `v1.0.1` (build `2`) diterbitkan di halaman GitHub Releases dengan lampiran `K-Maps-unsigned.ipa` (CI run `52327306629`); rilis `v1.0.0` tetap tersedia sebagai arsip. Pada run tersebut, percobaan pertama dibatalkan karena job tidak mendapat runner `macos-15`; percobaan ulang (`attempt 2`) lulus.
 
 ## 6. Batasan & Risiko
 

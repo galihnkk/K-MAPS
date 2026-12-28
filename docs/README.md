@@ -27,5 +27,5 @@ K-Maps adalah aplikasi navigasi iPhone native (Swift + SwiftUI, iOS 17+, iPhone)
 
 ## Status Verifikasi
 
-- ⏳ **Kompilasi & pengemasan v1.0.1** menunggu dijalankan di GitHub Actions (runner `macos-15`, Xcode 16.4, Simulator + perangkat, unsigned) setelah perubahan didorong ke repositori. Lihat tab **Actions** untuk status terbaru. Rilis `v1.0.1` belum diterbitkan.
+- ✅ **Kompilasi & pengemasan v1.0.1** lolos di GitHub Actions (runner `macos-15`, Xcode 16.4, Simulator + perangkat, unsigned) — [run 52327306629](https://github.com/galihnkk/K-MAPS/actions/runs/52327306629) percobaan ulang setelah percobaan pertama dibatalkan karena antrean runner. IPA `K-Maps-unsigned.ipa` terverifikasi `1.0.1 (2)` dan diterbitkan di rilis `v1.0.1`.
 - ⏳ **Pengujian di iPhone fisik dan Huawei Watch GT 5 belum dijalankan.** Semua butir di [CHECKLIST.md](CHECKLIST.md) berstatus `BELUM DIJALANKAN` sampai ada bukti dari perangkat nyata.

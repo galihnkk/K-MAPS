@@ -31,7 +31,8 @@ Pemeliharaan **K-Maps v1.0.1** (build `2`): navigasi tahan pindah aplikasi, pemi
 ### Catatan Rilis
 
 - IPA yang dibagikan **belum ditandatangani**; pasang dengan Apple ID Anda melalui Sideloadly/AltStore/Xcode.
-- Status kompilasi CI tercantum di README/tab Actions; pengujian di iPhone fisik dan Huawei Watch GT 5 (termasuk skenario pindah aplikasi, ketuk notifikasi, dan tutup paksa) belum dijalankan — lihat `docs/CHECKLIST.md`.
+- Kompilasi & pengemasan diverifikasi lewat GitHub Actions ([run 52327306629](https://github.com/galihnkk/K-MAPS/actions/runs/52327306629), percobaan ulang setelah percobaan pertama dibatalkan karena antrean runner); IPA `K-Maps-unsigned.ipa` berisi versi `1.0.1 (2)`.
+- Pengujian di iPhone fisik dan Huawei Watch GT 5 (termasuk skenario pindah aplikasi, ketuk notifikasi, dan tutup paksa) belum dijalankan — lihat `docs/CHECKLIST.md`.
 
 ## [1.0.0] — 2026-12-27
 
