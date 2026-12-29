@@ -32,7 +32,7 @@ Pemeliharaan **K-Maps v1.0.1** (build `2`): navigasi tahan pindah aplikasi, pemi
 
 - IPA yang dibagikan **belum ditandatangani**; pasang dengan Apple ID Anda melalui Sideloadly/AltStore/Xcode.
 - Kompilasi & pengemasan diverifikasi lewat GitHub Actions ([run 52327306629](https://github.com/galihnkk/K-MAPS/actions/runs/52327306629), percobaan ulang setelah percobaan pertama dibatalkan karena antrean runner); IPA `K-Maps-unsigned.ipa` berisi versi `1.0.1 (2)`.
-- Pengujian di iPhone fisik dan Huawei Watch GT 5 (termasuk skenario pindah aplikasi, ketuk notifikasi, dan tutup paksa) belum dijalankan — lihat `docs/CHECKLIST.md`.
+- Pembaruan 2026-12-29: pengujian awal di iPhone fisik — butir **A1–A6** checklist (instalasi via Sideloadly, izin, peta Apple Maps tampil & responsif, tidak crash saat dibuka/masuk latar belakang/tutup paksa) — dilaporkan **LULUS**. Butir B–E (pencarian/rute, navigasi latar belakang, ketuk notifikasi, tutup paksa saat navigasi, notifikasi jam GT 5, fitur lain) belum dijalankan — lihat `docs/CHECKLIST.md`.
 
 ## [1.0.0] — 2026-12-27
 

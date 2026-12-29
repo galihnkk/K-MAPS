@@ -1,6 +1,6 @@
 # Checklist Uji Perangkat Nyata — K-Maps v1.0.1
 
-> **Status keseluruhan: BELUM DIJALANKAN.** Kode ditulis dan dikompilasi di lingkungan tanpa perangkat (GitHub Actions macOS). Tidak ada butir di bawah ini yang boleh dianggap lulus sampai diuji di iPhone fisik dan Huawei Watch GT 5. Isi kolom **Hasil** dengan `LULUS` / `GAGAL` + catatan singkat.
+> **Status keseluruhan: SEBAGIAN — A1–A6 LULUS (2026-12-29), butir lain BELUM DIJALANKAN.** Kode ditulis dan dikompilasi di lingkungan tanpa perangkat (GitHub Actions macOS). Butir A1–A6 dilaporkan lulus oleh pemilik perangkat setelah diuji di iPhone fisik; butir B–E belum dijalankan dan tidak boleh dianggap lulus sampai diuji. Isi kolom **Hasil** dengan `LULUS` / `GAGAL` + catatan singkat.
 
 Identitas build yang diuji:
 
@@ -10,18 +10,20 @@ Identitas build yang diuji:
 | Bundle id | `id.kmaps.nav` (`id.kmaps.nav.widget`) |
 | iPhone / iOS | ______________________ |
 | Huawei Health / firmware GT 5 | ______________________ |
-| Tanggal uji | ______________________ |
+| Tanggal uji | 2026-12-29 (A1–A6); B–E: ______________________ |
 
 ## A. Instalasi & Izin
 
 | # | Uji | Hasil |
 | --- | --- | --- |
-| A1 | IPA terpasang lewat Sideloadly (Windows) tanpa error dan ikon **K-Maps** tampil di layar utama | BELUM DIJALANKAN |
-| A2 | Aplikasi terbuka; nama di Settings iOS = **K-Maps**; versi di Pengaturan = `1.0.1 (2)` | BELUM DIJALANKAN |
-| A3 | Izin Lokasi (While Using → Always), Notifikasi, Live Activities muncul dan bisa diberikan | BELUM DIJALANKAN |
-| A4 | **Peta Apple Maps** tampil penuh (bukan kosong/abu-abu) dan bisa digeser, di-pinch, di-zoom dengan tombol + / − | BELUM DIJALANKAN |
-| A5 | Peta merespons cepat, tidak membeku saat digeser/zoom/rotasi, baik mode gelap maupun terang | BELUM DIJALANKAN |
-| A6 | Aplikasi tidak crash saat dibuka pertama kali, saat masuk latar belakang, maupun saat ditutup paksa | BELUM DIJALANKAN |
+| A1 | IPA terpasang lewat Sideloadly (Windows) tanpa error dan ikon **K-Maps** tampil di layar utama | LULUS |
+| A2 | Aplikasi terbuka; nama di Settings iOS = **K-Maps**; versi di Pengaturan = `1.0.1 (2)` | LULUS |
+| A3 | Izin Lokasi (While Using → Always), Notifikasi, Live Activities muncul dan bisa diberikan | LULUS |
+| A4 | **Peta Apple Maps** tampil penuh (bukan kosong/abu-abu) dan bisa digeser, di-pinch, di-zoom dengan tombol + / − | LULUS |
+| A5 | Peta merespons cepat, tidak membeku saat digeser/zoom/rotasi, baik mode gelap maupun terang | LULUS |
+| A6 | Aplikasi tidak crash saat dibuka pertama kali, saat masuk latar belakang, maupun saat ditutup paksa | LULUS |
+
+> A1–A6 dilaporkan **LULUS** oleh pemilik perangkat pada 2026-12-29 (diuji pada iPhone fisik dengan build `1.0.1 (2)`).
 
 ## B. Pencarian, Rumah/Kantor & Pemilih Titik Peta
 

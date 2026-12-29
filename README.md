@@ -87,7 +87,7 @@ Panduan lengkap langkah demi langkah: **[docs/INSTALL-IOS.md](docs/INSTALL-IOS.m
 | [docs/INSTALL-IOS.md](docs/INSTALL-IOS.md) | Pasang IPA lewat Sideloadly (Windows) atau build dari Xcode di Mac |
 | [docs/INSTALL-WATCH.md](docs/INSTALL-WATCH.md) | Menghubungkan notifikasi K-Maps ke Huawei Health & Watch GT 5 |
 | [docs/USAGE.md](docs/USAGE.md) | Panduan memakai peta, mencari tempat, mengatur Rumah/Kantor, navigasi, pengaturan jam |
-| [docs/CHECKLIST.md](docs/CHECKLIST.md) | Checklist uji perangkat nyata (status jujur: belum dijalankan) |
+| [docs/CHECKLIST.md](docs/CHECKLIST.md) | Checklist uji perangkat nyata (status jujur: A1–A6 LULUS; lainnya belum dijalankan) |
 | [docs/TECHNICAL.md](docs/TECHNICAL.md) | Arsitektur, alur data, layanan eksternal, CI/CD, dan batasan |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Catatan rilis v1.0.1 dan v1.0.0 |
 | [docs/README.md](docs/README.md) | Indeks dokumentasi |
@@ -98,9 +98,9 @@ Panduan lengkap langkah demi langkah: **[docs/INSTALL-IOS.md](docs/INSTALL-IOS.m
 | --- | --- |
 | Kompilasi Swift (Simulator + perangkat, Xcode 16.4, unsigned) di GitHub Actions | ✅ Lulus — [run 52327306629](https://github.com/galihnkk/K-MAPS/actions/runs/52327306629) (commit `9497462`) |
 | Isi paket IPA (`Payload/KMaps.app`, `PlugIns/KMapsWidget.appex`, ikon, bundle id, versi 1.0.1 (2)) | ✅ Diverifikasi: `id.kmaps.nav` + `id.kmaps.nav.widget`, versi `1.0.1 (2)`, 1.023.411 byte, SHA-256 `a209585c314a6a56f9abba57bc687421ceeddb5b07a3c52b803cf478fe8db6b8` |
-| Uji di iPhone fisik & Huawei Watch GT 5 | ⏳ **Belum dijalankan** — lihat [docs/CHECKLIST.md](docs/CHECKLIST.md) |
+| Uji di iPhone fisik & Huawei Watch GT 5 | 🟡 **Sebagian** — A1–A6 (instalasi, izin, peta dasar, stabilitas awal) **LULUS** per laporan pengguna (2026-12-29); butir lain belum dijalankan — lihat [docs/CHECKLIST.md](docs/CHECKLIST.md) |
 
-K-Maps dibangun di lingkungan tanpa Mac; kompilasi dan pengemasan diverifikasi di CI macOS, sedangkan pengujian perangkat nyata (GPS, notifikasi Huawei Health, latar belakang) harus dijalankan pemilik perangkat dan dicatat di checklist. Pada CI v1.0.1, percobaan pertama dibatalkan GitHub karena job tidak mendapat runner `macos-15` (antrean kapasitas); percobaan ulang (`attempt 2`) lulus.
+K-Maps dibangun di lingkungan tanpa Mac; kompilasi dan pengemasan diverifikasi di CI macOS. Pengujian perangkat nyata tahap awal (A1–A6: instalasi, izin, peta dasar, stabilitas awal) sudah dicatat; pengujian lanjutan (pencarian/rute, navigasi, GPS latar belakang, notifikasi Huawei Health GT 5, ketuk notifikasi, tutup paksa saat navigasi) harus dijalankan pemilik perangkat dan dicatat di checklist. Pada CI v1.0.1, percobaan pertama dibatalkan GitHub karena job tidak mendapat runner `macos-15` (antrean kapasitas); percobaan ulang (`attempt 2`) lulus.
 
 ## ⚠️ Batasan & Catatan
 
