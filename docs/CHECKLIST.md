@@ -8,7 +8,7 @@ Identitas build yang diuji:
 | --- | --- |
 | Versi / build | `1.0.1 (2)` |
 | Bundle id | `id.kmaps.nav` (`id.kmaps.nav.widget`) |
-| iPhone / iOS | iPhone 14 Pro — iOS 27.4 beta |
+| iPhone / iOS | iPhone 14 Pro / iOS 27.4 beta |
 | Huawei Health / firmware GT 5 | Huawei Health 17.0.10.3308 / HarmonyOS 6.0.0.32 (Watch GT 5) |
 | Tanggal uji | 2026-12-29 (A1–A6); B–E: ______________________ |
 
