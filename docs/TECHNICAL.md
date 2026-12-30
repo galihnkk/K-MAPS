@@ -115,3 +115,17 @@ Rilis `v1.0.1` (build `2`) diterbitkan di halaman GitHub Releases dengan lampira
 - **Tanpa mode offline**: peta, pencarian, dan rute membutuhkan internet.
 - **Apple ID gratis**: masa berlaku pemasangan 7 hari.
 - **MapKit**: `MKStandardMapConfiguration` dengan `elevationStyle: .flat`; tampilan dan warna mengikuti dukungan iOS 17+.
+
+## 7. Proyek Terpisah — K-Maps Watch Lite (Huawei Lite Wearable)
+
+Di luar aplikasi iOS, folder `huawei/watch-lite/` berisi aplikasi jam mandiri untuk jam Huawei lite wearable (bundle `id.kmaps.watch`, modul `id.kmaps.watch.lite`, `deviceType: liteWearable`, izin hanya `VIBRATE`, versi `1.0.0` code `10000`). Proyek ini **tidak** menyentuh kode atau rilis iOS.
+
+- **Teknologi:** HML + CSS + JavaScript ES5 (tanpa framework), Gradle legacy `com.huawei.ohos:hap:3.1.5.0` (Gradle 7.3), `compileSdkVersion 6`, `compatibleSdkVersion 3`, proguard release nonaktif.
+- **Alur sumber:** `tools/index.source.js` (halaman) dan `tools/vendor/wearengine.source.js` (bridge Wear Engine, diadaptasi dari upstream lalu diringkas: tanpa log konsol, `File`, `PeerDeviceClient`, `ping`) diminifikasi oleh `tools/build.mjs` menjadi `pages/index/index.js` dan `common/wearengine.js`. Build juga memeriksa tidak ada `=>`, `const`, `let`, template literal, dan total seluruh `.js` halaman ≤ 47.000 byte (batas Huawei 48 KB = 49.152 byte).
+- **Ukuran saat ini:** halaman 39.425 byte, bridge 6.857 byte, total dengan `app.js` + `kmaps-config.js` = **46.748 byte (95,1%)**.
+- **Tata letak:** geometri dihitung di JS dari `device.getInfo()` untuk layar bulat 466×466 dan kotak 408×480 (skala proporsional); `config.json` tidak memakai `autoDesignWidth`.
+- **5 wajah jam:** palet 35 warna per tema dalam `TH` + `PK` (`pal(i)` → objek `C`): Aurora (default), Senja, Hutan, Royal, Monokrom. `applyFace(idx, silent)` mengikat ulang seluruh warna HUD, peta demo, grafik elevasi, rambu kecepatan, badge, dan baris pemilih; `openFacePicker`/`closeFacePicker`/`pickFace0..4` mengatur overlay `WAJAH JAM`; `saveFace`/`loadFace` menyimpan pilihan ke `@system.storage` kunci `kmaps.face`. Selama panel terbuka, tidur 12 dtk ditunda, lalu panel menutup sendiri lewat `setSleepMode(true)`; latar panel memakai `rgba(4,7,12,0.88)` netral.
+- **Sumber data:** mode demo internal (mulai 3,2 dtk tanpa companion; profil Motor/Sepeda/Hiking; rute 5 ruas ~2,1 km) atau pesan Wear Engine dari companion (telemetri JSON `data.message` + peta PNG `internal://app/<nama>`; jam mengirim `{"cmd":"zoom","zoom":N}` dan `{"cmd":"toggleCompass"}`).
+- **Konfigurasi companion:** `common/kmaps-config.js` → `phonePkgName: 'id.kmaps.companion'`, `phoneFingerprint` (diisi SHA-256 sertifikat companion saat build), `demoAfterMs: 3200`.
+- **Verifikasi lokal:** `node tools/build.mjs`, `node tools/test-logic.mjs` (291 asersi: inisialisasi, siklus demo, badge/footer, mode companion, hemat baterai, geometri kotak, semua glyph panah, 5 wajah jam termasuk penyimpanan & auto-tutup 12 dtk), `node tools/build-preview.mjs` (pratinjau browser).
+- **Belum diverifikasi:** kompilasi HAP, signing manual, instalasi via HUAWEI DevEco Assistant, uji jam fisik, dan navigasi live companion. Langkah lengkap: [HUAWEI-WATCH.md](HUAWEI-WATCH.md).

@@ -2,6 +2,26 @@
 
 Semua perubahan penting proyek ini dicatat di dokumen ini. Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/) dan versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
 
+## [Belum dirilis] — K-Maps Watch Lite (eksperimental)
+
+Aplikasi jam mandiri K-Maps untuk Huawei Watch lite wearable (`huawei/watch-lite/`, bundle `id.kmaps.watch`, versi 1.0.0). **Belum dikompilasi menjadi HAP, belum ditandatangani, dan belum diuji di jam fisik**; rilis iOS v1.0.1 tidak berubah.
+
+### Ditambahkan
+
+- **Proyek Lite Wearable** (HML/CSS/JS ES5, API 6, Gradle legacy 3.1.5.0): manifest `id.kmaps.watch` (`liteWearable`, izin `VIBRATE`), ikon 114×114, skrip build minify + cek ES5/ukuran (total JS 46.748 / 49.152 byte), 291 asersi uji logika Node, dan pratinjau HTML mandiri.
+- **HUD peta penuh bergaya K-Maps**: peta vektor demo di canvas atau PNG peta dari companion; pil wordmark `K-MAPS`, panah belokan vektor, jarak, nama jalan, progres; badge profil; rambu batas kecepatan + getar overspeed; panel trail (pace, waypoint, tanjakan); kompas kunci utara; zoom 14–18; footer elevasi ↔ metrik; baris status; tirai hemat baterai otomatis setelah ±12 dtk.
+- **5 wajah jam** — Aurora (default), Senja, Hutan, Royal, Monokrom: ketuk pil `K-MAPS` untuk membuka panel `WAJAH JAM`; setiap tema memakai palet 35 warna untuk HUD, peta demo, grafik elevasi, rambu, badge, panah/status, dan baris pemilih. Pilihan disimpan di `@system.storage` (`kmaps.face`) dan dipulihkan saat dibuka ulang; status menampilkan `Wajah <Nama>` + getar pendek. Panel tidak menghentikan demo, menunda tidur selama terbuka, lalu menutup sendiri dan menidurkan layar setelah ±12 dtk.
+- **Bridge Wear Engine diringkas** dari SDK upstream 5.0.2.306 (log konsol, `File`, `PeerDeviceClient`, `ping` dibuang) agar total JS halaman tetap di bawah batas 48 KB setelah penambahan 5 wajah jam; protokol P2P yang dipakai aplikasi tidak berubah.
+- **Dua tata letak**: bulat 466×466 (Watch GT) dan kotak 408×480 (Watch Fit), diskalakan dari ukuran layar yang dilaporkan `@system.device`.
+- **Mode demo otomatis** (mulai 3,2 dtk tanpa companion): profil Motor (batas 40 km/j), Sepeda (trail, Pos Puncak), Hiking (trail, Pos 2, pace 12:00/km) di rute 5 ruas ~2,14 km; tiba lalu ulang setelah 5 dtk.
+- **Mode companion Wear Engine**: menerima telemetri JSON (`data.message`) dan peta PNG (`internal://app/<nama>`), mengirim `{"cmd":"zoom","zoom":N}` dan `{"cmd":"toggleCompass"}`, fallback idle dengan badge `COBA DEMO`.
+- Dokumentasi: [docs/HUAWEI-WATCH.md](HUAWEI-WATCH.md), [huawei/README.md](../huawei/README.md), [huawei/watch-lite/README.md](../huawei/watch-lite/README.md), bagian W di [CHECKLIST.md](CHECKLIST.md).
+
+### Diketahui belum
+
+- Kompilasi HAP, signing manual, instalasi via HDEA, dan pengujian di jam belum dijalankan.
+- Navigasi live hanya mungkin dengan companion Android/Huawei (Wear Engine); GT 5 yang dipasangkan ke iPhone hanya menjalankan mode demo.
+
 ## [1.0.1] — 2026-12-28
 
 Pemeliharaan **K-Maps v1.0.1** (build `2`): navigasi tahan pindah aplikasi, pemilih titik peta, dan 5 gaya notifikasi jam.

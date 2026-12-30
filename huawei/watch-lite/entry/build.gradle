@@ -1,0 +1,27 @@
+apply plugin: 'com.huawei.ohos.hap'
+apply plugin: 'com.huawei.ohos.decctest'
+// K-Maps Watch (Lite Wearable / API 6). Untuk signing manual lihat docs/HUAWEI-WATCH.md.
+ohos {
+    signingConfigs {
+    }
+    compileSdkVersion 6
+    defaultConfig {
+        // Bila instalasi gagal dengan error 47, nilai ini sudah aman (3).
+        compatibleSdkVersion 3
+    }
+    buildTypes {
+        release {
+            proguardOpt {
+                proguardEnabled false
+                rulesFiles 'proguard-rules.pro'
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.1'
+}
+decc {
+    supportType = ['html', 'xml']
+}

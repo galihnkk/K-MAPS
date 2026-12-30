@@ -1,0 +1,229 @@
+/* K-Maps Watch (Lite Wearable) — 5 wajah jam: Aurora (default), Senja, Hutan, Royal, Monokrom.
+   Warna utama diatur dari JS (applyFace); nilai di sini hanya fallback. */
+.root {
+  width: 466px;
+  height: 466px;
+  background-color: #070D18;
+}
+
+.map-layer {
+  left: 0px;
+  top: 0px;
+  width: 466px;
+  height: 466px;
+}
+
+.map-canvas {
+  left: 0px;
+  top: 124px;
+  width: 466px;
+  height: 232px;
+  background-color: #0B1424;
+}
+
+.top-band {
+  background-color: #070D18;
+}
+
+.word-pill {
+  border-width: 1px;
+  justify-content: center;
+  align-items: center;
+}
+
+.wordmark {
+  text-align: center;
+  height: 20px;
+}
+
+.turn-row {
+  background-color: #070D18;
+}
+
+.arrow-canvas {
+  left: 0px;
+  top: 0px;
+  width: 58px;
+  height: 58px;
+  background-color: #070D18;
+}
+
+.turn-col {
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.turn-dist {
+  text-overflow: ellipsis;
+}
+
+.turn-street {
+  text-overflow: ellipsis;
+}
+
+.bar-bg {
+  background-color: #1A2C44;
+}
+
+.bar-fill {
+  background-color: #2EE6C5;
+}
+
+.badge {
+  border-width: 2px;
+  justify-content: center;
+  align-items: center;
+  background-color: #102B3A;
+}
+
+.badge-text {
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+.trail-panel {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+.trail-pace,
+.trail-wp,
+.trail-wp-dist,
+.trail-climb {
+  text-overflow: ellipsis;
+}
+
+.speed-sign {
+  border-width: 5px;
+  justify-content: center;
+  align-items: center;
+}
+
+.speed-sign-text {
+  text-align: center;
+}
+
+.round-btn {
+  border-width: 2px;
+  background-color: #0E1A2C;
+  text-align: center;
+}
+
+.zoom-btn {
+  border-width: 2px;
+  background-color: #0E1A2C;
+  text-align: center;
+}
+
+.trail-total,
+.trail-clock {
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+.bottom-band {
+  background-color: #070D18;
+}
+
+.divider {
+  background-color: #152840;
+}
+
+.elev-wrap {
+  background-color: #070D18;
+}
+
+.elev-canvas {
+  left: 0px;
+  top: 0px;
+  background-color: #070D18;
+}
+
+.elev-label {
+  text-align: center;
+}
+
+.metrics-row {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.metric {
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.metric-val {
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+.metric-lab {
+  text-align: center;
+}
+
+.status-line {
+  text-align: center;
+  text-overflow: ellipsis;
+}
+
+.sleep-curtain {
+  background-color: #000000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sleep-title {
+  width: 300px;
+  height: 40px;
+  text-align: center;
+}
+
+.sleep-sub {
+  height: 26px;
+  text-align: center;
+}
+
+/* Pemilih wajah jam (5 tema) */
+.fp-panel {
+  border-width: 1px;
+}
+
+.fp-title {
+  text-align: center;
+  font-weight: bold;
+}
+
+.fp-hint {
+  text-align: center;
+}
+
+.fp-row {
+  border-width: 1px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fp-texts {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.fp-name {
+  text-align: left;
+}
+
+.fp-subrow {
+  text-align: left;
+}
+
+.fp-state {
+  text-align: right;
+}

@@ -1,0 +1,130 @@
+<stack class="root" style="width: {{ scrW }}; height: {{ scrH }}; background-color: {{ bgColor }};">
+
+  <!-- 1. PETA: demo interaktif (canvas) atau PNG dari companion (image) -->
+  <canvas id="mapCanvas" ref="mapCanvas" class="map-canvas" if="{{ showDemoMap }}" style="left: 0px; top: {{ topH }}; width: {{ scrW }}; height: {{ mapH }}; background-color: {{ mapBg }};"></canvas>
+  <image class="map-layer" src="{{ mapSrc }}" if="{{ hasMap }}" style="width: {{ scrW }}; height: {{ scrH }};"></image>
+
+  <!-- 2. HUD ATAS: pil wordmark (pemilih wajah jam), panah belokan, jarak, nama jalan, progress -->
+  <stack class="top-band" style="left: 0px; top: 0px; width: {{ scrW }}; height: {{ topH }}; background-color: {{ bandColor }};">
+    <div class="word-pill" onclick="openFacePicker" style="left: {{ wordLeft }}; top: {{ wordTop }}; width: {{ wordW }}; height: {{ wordH }}; border-radius: {{ wordH }}; background-color: {{ btnBg }}; border-color: {{ btnBorder }};">
+      <text class="wordmark" style="width: {{ wordW }}; height: {{ wordH }}; font-size: {{ fWord }}; color: {{ brandColor }};">K-MAPS</text>
+    </div>
+    <stack class="turn-row" style="left: {{ rowLeft }}; top: {{ rowTop }}; width: {{ rowW }}; height: {{ rowH }}; background-color: {{ bandColor }};">
+      <canvas id="arrowCanvas" ref="arrowCanvas" class="arrow-canvas" style="left: 0px; top: {{ arrowTop }}; width: {{ arrowS }}; height: {{ arrowS }}; background-color: {{ bandColor }};"></canvas>
+      <div class="turn-col" style="left: {{ textLeft }}; top: {{ textTop }}; width: {{ textW }}; height: {{ textH }};">
+        <text class="turn-dist" style="width: {{ textW }}; height: {{ distH }}; font-size: {{ fDist }}; color: {{ distColor }};">{{ distTurn }}</text>
+        <text class="turn-street" style="width: {{ textW }}; height: {{ streetH }}; font-size: {{ fStreet }}; color: {{ streetColor }};">{{ streetName }}</text>
+      </div>
+    </stack>
+    <div class="bar-bg" style="left: {{ barLeft }}; top: {{ barTop }}; width: {{ barMaxW }}; height: {{ barH }}; background-color: {{ trackColor }};">
+      <div class="bar-fill" style="width: {{ turnBarW }}; height: {{ barH }}; background-color: {{ barColor }};"></div>
+    </div>
+  </stack>
+
+  <!-- 3. OVERLAY KIRI: badge mode/demo, batas kecepatan, trail -->
+  <div class="badge" if="{{ showBadge }}" onclick="onBadgeTap" style="left: {{ sideLeft }}; top: {{ badgeTop }}; height: {{ badgeH }}; width: {{ badgeW }}; border-radius: {{ badgeRadius }}; background-color: {{ badgeBg }}; border-color: {{ badgeBorder }};">
+    <text class="badge-text" style="width: {{ badgeW }}; height: {{ badgeH }}; font-size: {{ fChip }}; color: {{ badgeFg }};">{{ badgeText }}</text>
+  </div>
+
+  <div class="trail-panel" if="{{ showTrailHud }}" style="left: {{ sideLeft }}; top: {{ trailTop }}; width: {{ trailW }}; height: {{ trailH }};">
+    <text class="trail-pace" style="width: {{ trailW }}; height: {{ trailLineH }}; font-size: {{ fTrail }}; color: {{ accentColor }};">{{ paceLabel }}</text>
+    <text class="trail-wp" if="{{ hasWaypoint }}" style="width: {{ trailW }}; height: {{ trailLineH }}; font-size: {{ fTrail }}; color: {{ textColor }};">{{ wpName }}</text>
+    <text class="trail-wp-dist" if="{{ hasWaypoint }}" style="width: {{ trailW }}; height: {{ trailLineH }}; font-size: {{ fTrailSm }}; color: {{ mutedColor }};">{{ wpDistText }}</text>
+    <text class="trail-climb" if="{{ showTrailClimb }}" style="width: {{ trailW }}; height: {{ trailLineH }}; font-size: {{ fTrailSm }}; color: {{ accentColor }};">{{ wpClimbText }}</text>
+  </div>
+
+  <div class="speed-sign" if="{{ hasSpeedLimit }}" style="left: {{ sideLeft }}; top: {{ midY }}; width: {{ signS }}; height: {{ signS }}; border-radius: {{ signRadius }}; background-color: {{ speedSignBg }}; border-color: {{ speedSignRing }};">
+    <text class="speed-sign-text" style="width: {{ signS }}; height: {{ signTextH }}; font-size: {{ fSign }}; color: {{ speedSignFg }};">{{ speedLimitText }}</text>
+  </div>
+
+  <!-- 4. OVERLAY KANAN: kompas, jarak/tiba (trail), zoom -->
+  <input type="button" class="round-btn" value="{{ compassBtnText }}" onclick="toggleCompassLock" style="left: {{ compassLeft }}; top: {{ compassTop }}; width: {{ compassW }}; height: {{ compassH }}; border-radius: {{ compassRadius }}; background-color: {{ btnBg }}; border-color: {{ compassBorder }}; color: {{ compassFg }}; font-size: {{ fBtn }};" />
+  <text class="trail-total" if="{{ showTrailHud }}" style="left: {{ rightInfoLeft }}; top: {{ rightInfoTop }}; width: {{ rightInfoW }}; height: {{ infoH }}; font-size: {{ fInfo }}; color: {{ accentColor }};">{{ totalDistText }}</text>
+  <text class="trail-clock" if="{{ showTrailHud }}" style="left: {{ rightInfoLeft }}; top: {{ rightInfoTop2 }}; width: {{ rightInfoW }}; height: {{ infoH }}; font-size: {{ fInfo }}; color: {{ textColor }};">{{ arrivalClock }}</text>
+  <input type="button" class="zoom-btn" value="+" onclick="zoomIn" style="left: {{ zoomLeft }}; top: {{ zoomTop }}; width: {{ zoomS }}; height: {{ zoomS }}; border-radius: {{ zoomRadius }}; background-color: {{ btnBg }}; border-color: {{ btnBorder }}; color: {{ textColor }}; font-size: {{ fZoom }};" />
+  <input type="button" class="zoom-btn" value="-" onclick="zoomOut" style="left: {{ zoomLeft }}; top: {{ zoomTop2 }}; width: {{ zoomS }}; height: {{ zoomS }}; border-radius: {{ zoomRadius }}; background-color: {{ btnBg }}; border-color: {{ btnBorder }}; color: {{ textColor }}; font-size: {{ fZoom }};" />
+
+  <!-- 5. HUD BAWAH: elevasi atau metrik (ketuk untuk ganti) -->
+  <stack class="bottom-band" onclick="toggleFooterMode" style="left: 0px; top: {{ botTop }}; width: {{ scrW }}; height: {{ botH }}; background-color: {{ bandColor }};">
+    <div class="divider" style="left: 0px; top: 0px; width: {{ scrW }}; height: 2px; background-color: {{ dividerColor }};"></div>
+    <stack class="elev-wrap" if="{{ showElevGraph }}" style="left: {{ footLeft }}; top: {{ elevTop }}; width: {{ footW }}; height: {{ elevH }}; background-color: {{ bandColor }};">
+      <canvas id="elevCanvas" ref="elevCanvas" class="elev-canvas" style="width: {{ footW }}; height: {{ elevH }}; background-color: {{ bandColor }};"></canvas>
+      <text class="elev-label" style="left: 0px; top: 2px; width: {{ footW }}; height: {{ elevLabelH }}; font-size: {{ fElev }}; color: {{ textColor }};">{{ elevAheadText }}</text>
+    </stack>
+    <div class="metrics-row" if="{{ showRoadFooter }}" style="left: {{ footLeft }}; top: {{ metricsTop }}; width: {{ footW }}; height: {{ metricsH }};">
+      <div class="metric" style="width: {{ metricW }}; height: {{ metricsH }};">
+        <text class="metric-val" style="width: {{ metricW }}; height: {{ valH }}; font-size: {{ fMetric }}; color: {{ etaColor }};">{{ etaText }}</text>
+        <text class="metric-lab" style="width: {{ metricW }}; height: {{ labH }}; font-size: {{ fLabel }}; color: {{ mutedColor }};">ETA</text>
+      </div>
+      <div class="metric" style="width: {{ metricW }}; height: {{ metricsH }};">
+        <text class="metric-val" style="width: {{ metricW }}; height: {{ valH }}; font-size: {{ fMetric }}; color: {{ textColor }};">{{ totalDistText }}</text>
+        <text class="metric-lab" style="width: {{ metricW }}; height: {{ labH }}; font-size: {{ fLabel }}; color: {{ mutedColor }};">SISA</text>
+      </div>
+      <div class="metric" style="width: {{ metricW }}; height: {{ metricsH }};">
+        <text class="metric-val" style="width: {{ metricW }}; height: {{ valH }}; font-size: {{ fMetric }}; color: {{ speedColor }};">{{ speedText }}</text>
+        <text class="metric-lab" style="width: {{ metricW }}; height: {{ labH }}; font-size: {{ fLabel }}; color: {{ mutedColor }};">LAJU</text>
+      </div>
+    </div>
+    <text class="status-line" if="{{ showRoadFooter }}" style="left: {{ statusLeft }}; top: {{ statusTop }}; width: {{ statusW }}; height: {{ statusH }}; font-size: {{ fStatus }}; color: {{ statusColor }};">{{ statusText }}</text>
+  </stack>
+
+  <!-- 6. TIRAI HEMAT BATERAI (auto screen-off) -->
+  <div class="sleep-curtain" if="{{ isSleeping }}" onclick="wakeFromSleep" style="left: 0px; top: 0px; width: {{ scrW }}; height: {{ scrH }};">
+    <text class="sleep-title" style="font-size: {{ fSleep }}; color: {{ sleepTitleColor }};">K-MAPS</text>
+    <text class="sleep-sub" style="width: {{ sleepW }}; font-size: {{ fSleepSub }}; color: {{ sleepSubColor }};">Hemat baterai</text>
+    <text class="sleep-sub" style="width: {{ sleepW }}; font-size: {{ fSleepSub }}; color: {{ sleepSubColor }};">Ketuk untuk bangun</text>
+  </div>
+
+  <!-- 7. PEMILIH WAJAH JAM (5 tema) -->
+  <stack class="fp-backdrop" if="{{ fpOpen }}" onclick="closeFacePicker" style="left: 0px; top: 0px; width: {{ scrW }}; height: {{ scrH }}; background-color: {{ backdropColor }};">
+    <stack class="fp-panel" style="left: {{ fpLeft }}; top: {{ fpTop }}; width: {{ fpW }}; height: {{ fpH }}; border-radius: {{ fpRadius }}; background-color: {{ panelBg }}; border-color: {{ panelBorder }};">
+      <text class="fp-title" style="left: 0px; top: {{ fpTitleTop }}; width: {{ fpW }}; height: {{ fpTitleH }}; font-size: {{ fFpTitle }}; color: {{ accentColor }};">WAJAH JAM</text>
+      <text class="fp-hint" style="left: 0px; top: {{ fpSubTop }}; width: {{ fpW }}; height: {{ fpSubH }}; font-size: {{ fFpHint }}; color: {{ mutedColor }};">Ketuk untuk memakai</text>
+
+      <div class="fp-row" onclick="pickFace0" style="left: {{ fpRowPad }}; top: {{ fpRowTop0 }}; width: {{ fpRowW }}; height: {{ fpRowH }}; border-radius: {{ fpRowH }}; background-color: {{ fp0Bg }}; border-color: {{ fp0Border }};">
+        <div class="fp-dot" style="width: {{ fpDotS }}; height: {{ fpDotS }}; border-radius: {{ fpDotR }}; background-color: {{ fp0Dot }};"></div>
+        <div class="fp-texts" style="width: {{ fpTextW }}; height: {{ fpRowH }};">
+          <text class="fp-name" style="width: {{ fpTextW }}; height: 20px; font-size: {{ fFpName }}; color: {{ textColor }};">Aurora</text>
+          <text class="fp-subrow" style="width: {{ fpTextW }}; height: 14px; font-size: {{ fFpSub }}; color: {{ mutedColor }};">Malam biru • mint</text>
+        </div>
+        <text class="fp-state" style="width: {{ fpStateW }}; height: {{ fpRowH }}; font-size: {{ fFpState }}; color: {{ accentColor }};">{{ fp0State }}</text>
+      </div>
+
+      <div class="fp-row" onclick="pickFace1" style="left: {{ fpRowPad }}; top: {{ fpRowTop1 }}; width: {{ fpRowW }}; height: {{ fpRowH }}; border-radius: {{ fpRowH }}; background-color: {{ fp1Bg }}; border-color: {{ fp1Border }};">
+        <div class="fp-dot" style="width: {{ fpDotS }}; height: {{ fpDotS }}; border-radius: {{ fpDotR }}; background-color: {{ fp1Dot }};"></div>
+        <div class="fp-texts" style="width: {{ fpTextW }}; height: {{ fpRowH }};">
+          <text class="fp-name" style="width: {{ fpTextW }}; height: 20px; font-size: {{ fFpName }}; color: {{ textColor }};">Senja</text>
+          <text class="fp-subrow" style="width: {{ fpTextW }}; height: 14px; font-size: {{ fFpSub }}; color: {{ mutedColor }};">Jingga • magenta</text>
+        </div>
+        <text class="fp-state" style="width: {{ fpStateW }}; height: {{ fpRowH }}; font-size: {{ fFpState }}; color: {{ accentColor }};">{{ fp1State }}</text>
+      </div>
+
+      <div class="fp-row" onclick="pickFace2" style="left: {{ fpRowPad }}; top: {{ fpRowTop2 }}; width: {{ fpRowW }}; height: {{ fpRowH }}; border-radius: {{ fpRowH }}; background-color: {{ fp2Bg }}; border-color: {{ fp2Border }};">
+        <div class="fp-dot" style="width: {{ fpDotS }}; height: {{ fpDotS }}; border-radius: {{ fpDotR }}; background-color: {{ fp2Dot }};"></div>
+        <div class="fp-texts" style="width: {{ fpTextW }}; height: {{ fpRowH }};">
+          <text class="fp-name" style="width: {{ fpTextW }}; height: 20px; font-size: {{ fFpName }}; color: {{ textColor }};">Hutan</text>
+          <text class="fp-subrow" style="width: {{ fpTextW }}; height: 14px; font-size: {{ fFpSub }}; color: {{ mutedColor }};">Zamrud • limau</text>
+        </div>
+        <text class="fp-state" style="width: {{ fpStateW }}; height: {{ fpRowH }}; font-size: {{ fFpState }}; color: {{ accentColor }};">{{ fp2State }}</text>
+      </div>
+
+      <div class="fp-row" onclick="pickFace3" style="left: {{ fpRowPad }}; top: {{ fpRowTop3 }}; width: {{ fpRowW }}; height: {{ fpRowH }}; border-radius: {{ fpRowH }}; background-color: {{ fp3Bg }}; border-color: {{ fp3Border }};">
+        <div class="fp-dot" style="width: {{ fpDotS }}; height: {{ fpDotS }}; border-radius: {{ fpDotR }}; background-color: {{ fp3Dot }};"></div>
+        <div class="fp-texts" style="width: {{ fpTextW }}; height: {{ fpRowH }};">
+          <text class="fp-name" style="width: {{ fpTextW }}; height: 20px; font-size: {{ fFpName }}; color: {{ textColor }};">Royal</text>
+          <text class="fp-subrow" style="width: {{ fpTextW }}; height: 14px; font-size: {{ fFpSub }}; color: {{ mutedColor }};">Indigo • violet</text>
+        </div>
+        <text class="fp-state" style="width: {{ fpStateW }}; height: {{ fpRowH }}; font-size: {{ fFpState }}; color: {{ accentColor }};">{{ fp3State }}</text>
+      </div>
+
+      <div class="fp-row" onclick="pickFace4" style="left: {{ fpRowPad }}; top: {{ fpRowTop4 }}; width: {{ fpRowW }}; height: {{ fpRowH }}; border-radius: {{ fpRowH }}; background-color: {{ fp4Bg }}; border-color: {{ fp4Border }};">
+        <div class="fp-dot" style="width: {{ fpDotS }}; height: {{ fpDotS }}; border-radius: {{ fpDotR }}; background-color: {{ fp4Dot }};"></div>
+        <div class="fp-texts" style="width: {{ fpTextW }}; height: {{ fpRowH }};">
+          <text class="fp-name" style="width: {{ fpTextW }}; height: 20px; font-size: {{ fFpName }}; color: {{ textColor }};">Monokrom</text>
+          <text class="fp-subrow" style="width: {{ fpTextW }}; height: 14px; font-size: {{ fFpSub }}; color: {{ mutedColor }};">Hitam putih • grafit</text>
+        </div>
+        <text class="fp-state" style="width: {{ fpStateW }}; height: {{ fpRowH }}; font-size: {{ fFpState }}; color: {{ accentColor }};">{{ fp4State }}</text>
+      </div>
+    </stack>
+  </stack>
+</stack>

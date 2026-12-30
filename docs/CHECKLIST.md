@@ -1,6 +1,8 @@
 # Checklist Uji Perangkat Nyata — K-Maps v1.0.1
 
 > **Status keseluruhan: SEBAGIAN — A1–A6 LULUS (2026-12-29), butir lain BELUM DIJALANKAN.** Kode ditulis dan dikompilasi di lingkungan tanpa perangkat (GitHub Actions macOS). Butir A1–A6 dilaporkan lulus oleh pemilik perangkat setelah diuji di iPhone fisik; butir B–E belum dijalankan dan tidak boleh dianggap lulus sampai diuji. Isi kolom **Hasil** dengan `LULUS` / `GAGAL` + catatan singkat.
+>
+> **Aplikasi jam K-Maps Watch (bagian W) belum pernah dibangun menjadi HAP, belum ditandatangani, dan belum diuji.** Yang sudah lulus hanya pengujian lokal berbasis Node/browser: build minify + cek ES5/ukuran (46.748 / 49.152 byte), 291 asersi logika (`node tools/test-logic.mjs`), dan pratinjau visual di browser (termasuk 5 wajah jam). Itu bukan pengganti uji di jam fisik. Lihat [HUAWEI-WATCH.md](HUAWEI-WATCH.md).
 
 Identitas build yang diuji:
 
@@ -92,3 +94,27 @@ Identitas build yang diuji:
 | E4 | Perekam perjalanan: mulai, stop, ringkasan, ekspor `kmaps_trip_…` | BELUM DIJALANKAN |
 | E5 | Live Activity / Dynamic Island menampilkan informasi belokan, jarak, ETA, dan batas kecepatan | BELUM DIJALANKAN |
 | E6 | Layar terkunci: izin Lokasi **Always** dan **Precise Location** tetap aktif setelah beberapa jam | BELUM DIJALANKAN |
+
+## W. Aplikasi Jam K-Maps Watch (Lite Wearable, eksperimental)
+
+> **Status: BELUM DIJALANKAN — HAP belum dikompilasi/ditandatangani dan belum ada pemasangan di jam.** Butir W1–W2 hanya bisa dijalankan setelah akun Huawei Developer terverifikasi (lihat [HUAWEI-WATCH.md](HUAWEI-WATCH.md)). Identitas yang diuji nanti: bundle `id.kmaps.watch`, versi `1.0.0` (code `10000`), HAP debug bertanda tangan, Huawei Watch GT 5 (HarmonyOS 6.0.0.32 sesuai data sebelumnya), lewat HUAWEI DevEco Assistant di HP Android.
+
+| # | Uji | Hasil |
+| --- | --- | --- |
+| W1 | Build HAP debug bertanda tangan di DevEco Studio legacy 3.1 + HarmonyOS SDK API 6 (`Build → Build Hap(s)`), ukuran HAP ≤ 10 MB | BELUM DIJALANKAN |
+| W2 | HAP disalin ke `/sdcard/haps/` lalu terpasang lewat HUAWEI DevEco Assistant tanpa error (31/34/15/47) | BELUM DIJALANKAN |
+| W3 | Ikon dan nama **K-Maps** muncul di daftar aplikasi jam; aplikasi terbuka tanpa crash | BELUM DIJALANKAN |
+| W4 | Tanpa companion, mode demo mulai otomatis setelah ±3,2 dtk: `DEMO MOTOR`, peta vektor, panah belokan, jarak, `Jl. Jend. Sudirman`, rambu `40`, footer elevasi `Naik 14 m` | BELUM DIJALANKAN |
+| W5 | Panah, jarak, nama jalan, dan bilah progres berganti sesuai ruas (5 ruas) selama demo | BELUM DIJALANKAN |
+| W6 | Saat kecepatan demo melewati 40 km/j: rambu berubah merah dan jam bergetar (dua getar) | BELUM DIJALANKAN |
+| W7 | Ketuk badge: `DEMO MOTOR → DEMO SEPEDA → DEMO HIKING → DEMO MOTOR`; profil trail menampilkan panel pace/waypoint/total jarak/jam tiba | BELUM DIJALANKAN |
+| W8 | Ketuk footer: bergantian antara grafik elevasi (`Naik … m`) dan metrik ETA/SISA/LAJU + baris status | BELUM DIJALANKAN |
+| W9 | Tombol `N` mengunci/membuka kompas (warna amber saat terkunci); tombol `+ / −` mengubah zoom peta demo | BELUM DIJALANKAN |
+| W10 | Diamkan ±12 dtk tanpa sentuhan: tirai `K-MAPS / Hemat baterai / Ketuk untuk bangun` muncul; ketuk untuk bangun; getar saat `wakeAlert` (bila live) | BELUM DIJALANKAN |
+| W11 | Demo mencapai tujuan: tampil `Tiba`, lalu mengulang dari awal setelah 5 dtk, berulang beberapa siklus tanpa crash | BELUM DIJALANKAN |
+| W12 | Keluar dengan tombol atas lalu buka lagi: halaman termuat ulang normal; tidak ada kebocoran memori/kelas callbacks yang terlihat | BELUM DIJALANKAN |
+| W13 | (Live, butuh companion Android) Companion mengirim telemetri → HUD keluar dari mode demo dan menampilkan data; peta PNG companion tampil penuh di belakang HUD | BELUM DIJALANKAN |
+| W14 | (Live) Tombol zoom & kompas di jam mengubah peta companion; payload `active:false` menampilkan badge amber `COBA DEMO` yang bisa diketuk untuk demo | BELUM DIJALANKAN |
+| W15 | (Bila ada Watch Fit / layar kotak) Tata letak 408×480 tampil utuh tanpa tumpang tindih | BELUM DIJALANKAN |
+| W16 | Ketuk pil `K-MAPS` → panel `WAJAH JAM` dengan 5 baris (Aurora, Senja, Hutan, Royal, Monokrom), baris aktif `AKTIF`; ketuk tiap wajah → HUD, peta demo, dan elevasi berganti warna, status `Wajah <Nama>`, getar pendek; tutup lalu buka ulang aplikasi → wajah terakhir tetap terpakai; nilai storage rusak kembali ke Aurora | BELUM DIJALANKAN |
+| W17 | Panel `WAJAH JAM` dibiarkan terbuka: tetap terbuka < 12 dtk, lalu menutup sendiri dan layar masuk tirai hemat baterai setelah ±12 dtk; ketuk latar menutup panel dan mereset hitungan tidur; demo tetap berjalan di belakang panel | BELUM DIJALANKAN |

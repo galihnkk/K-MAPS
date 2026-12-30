@@ -21,3 +21,16 @@ build-device.log
 repo/
 research/
 repo.zip
+
+# Huawei Watch Lite / DevEco Studio
+node_modules/
+*.hap
+*.app
+*.p12
+*.cer
+*.p7b
+*.csr
+*.keystore
+local.properties
+.ohos/
+entry/.preview/

@@ -3,6 +3,8 @@
 Huawei Watch GT 5 dipakai sebagai **layar notifikasi**. Tidak ada aplikasi jam yang dipasang, tidak ada peta penuh, tombol, atau telemetri yang dikirim ke jam. Notifikasi belokan dari **K-Maps** di iPhone diteruskan oleh **Huawei Health** ke jam.
 
 > Panduan ini belum diuji pada GT 5 fisik oleh pengembang. Nama menu Huawei Health dapat sedikit berbeda tergantung versi aplikasi dan wilayah.
+>
+> Ingin HUD peta penuh bergaya K-Maps di layar jam? Ada proyek terpisah **K-Maps Watch Lite** (`huawei/watch-lite/`) dengan mode demo dan dukungan companion Wear Engine — lihat [HUAWEI-WATCH.md](HUAWEI-WATCH.md). Proyek itu belum dibangun menjadi HAP/diuji di jam, dan pada GT 5 yang dipasangkan ke iPhone hanya bisa menjalankan mode demo. Notifikasi Huawei Health di panduan ini tetap menjadi cara navigasi live di GT 5 + iPhone.
 
 ## 1. Yang dibutuhkan
 
